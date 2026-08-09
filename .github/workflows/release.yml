@@ -1,0 +1,186 @@
+name: release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: >-
+          Existing tag to build and publish. Leave blank to build the default
+          branch and upload the artefacts without creating a release.
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ inputs.tag || github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  # The version lives in five files that have to agree, and a tag that
+  # disagrees with them ships a mislabelled artefact. Fail before building.
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.check.outputs.version }}
+      tag: ${{ steps.check.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.tag }}
+      - id: check
+        run: |
+          version=$(jq -r .metadata.version tree-sitter.json)
+          status=0
+          check() {
+            if [ "$2" != "$version" ]; then
+              echo "::error file=$1::version '$2' does not match tree-sitter.json $version"
+              status=1
+            fi
+          }
+          first_version() { grep -m1 '^version = ' "$1" | sed 's/version = "\(.*\)"/\1/'; }
+          check package.json "$(jq -r .version package.json)"
+          check Cargo.toml "$(first_version Cargo.toml)"
+          check pyproject.toml "$(first_version pyproject.toml)"
+          check Makefile "$(sed -n 's/^VERSION := //p' Makefile)"
+
+          tag='${{ inputs.tag }}'
+          if [ -z "$tag" ] && [ "$GITHUB_REF_TYPE" = tag ]; then
+            tag=$GITHUB_REF_NAME
+          fi
+          if [ -n "$tag" ] && [ "${tag#v}" != "$version" ]; then
+            echo "::error::tag $tag does not match version $version"
+            status=1
+          fi
+
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          exit $status
+
+  build:
+    needs: version
+    name: ${{ matrix.target }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: linux-x64
+            os: ubuntu-latest
+            shell: bash
+          - target: linux-arm64
+            os: ubuntu-24.04-arm
+            shell: bash
+          - target: macos-universal
+            os: macos-latest
+            shell: bash
+          - target: windows-x64
+            os: windows-latest
+            shell: 'msys2 {0}'
+    defaults:
+      run:
+        shell: ${{ matrix.shell }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.tag }}
+
+      # The Makefile's mingw32 branch wants a GNU toolchain, not MSVC.
+      - if: runner.os == 'Windows'
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: MINGW64
+          update: true
+          install: mingw-w64-x86_64-gcc make zip
+
+      # src/parser.c is committed, so this needs no tree-sitter CLI.
+      - name: build
+        run: |
+          if [ "$RUNNER_OS" = macOS ]; then
+            # ar refuses universal object files, so build each slice on its own
+            # and lipo the results together.
+            for arch in x86_64 arm64; do
+              make clean
+              make CFLAGS="-arch $arch" LDFLAGS="-arch $arch"
+              mkdir -p "slice-$arch"
+              mv libtree-sitter-applescript.a libtree-sitter-applescript.dylib "slice-$arch/"
+            done
+            lipo -create -output libtree-sitter-applescript.dylib slice-*/libtree-sitter-applescript.dylib
+            lipo -create -output libtree-sitter-applescript.a slice-*/libtree-sitter-applescript.a
+            lipo -info libtree-sitter-applescript.dylib libtree-sitter-applescript.a
+          else
+            make
+          fi
+
+      # The artefact exists to be dlopen'd for this one symbol.
+      - name: exported symbol
+        run: |
+          if [ "$RUNNER_OS" = Windows ]; then
+            lib=libtree-sitter-applescript.dll.a
+          elif [ "$RUNNER_OS" = macOS ]; then
+            lib=libtree-sitter-applescript.dylib
+          else
+            lib=libtree-sitter-applescript.so
+          fi
+          nm -g --defined-only "$lib" | grep -q tree_sitter_applescript
+
+      - name: stage
+        run: |
+          make install DESTDIR="$PWD/dist" PREFIX=/usr/local
+          # SOEXTVER is unset in the Makefile's mingw32 branch, so the shared
+          # library install lands an extra zero-version file. Drop it.
+          rm -f 'dist/usr/local/lib/libtree-sitter-applescript.'
+          doc=dist/usr/local/share/doc/tree-sitter-applescript
+          install -d "$doc"
+          install -m644 LICENSE README.md "$doc"
+          find dist \( -type f -o -type l \) | sort
+
+      - name: archive
+        run: |
+          name=tree-sitter-applescript-${{ needs.version.outputs.version }}-${{ matrix.target }}
+          mkdir -p artifacts
+          if [ "$RUNNER_OS" = Windows ]; then
+            (cd dist/usr/local && zip -qr "../../../artifacts/$name.zip" .)
+          else
+            tar -czf "artifacts/$name.tar.gz" -C dist/usr/local .
+          fi
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.target }}
+          path: artifacts/*
+          if-no-files-found: error
+
+  release:
+    if: needs.version.outputs.tag != ''
+    needs: [version, build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: artifacts
+
+      - name: collect
+        run: |
+          mkdir -p dist
+          find artifacts -type f -exec mv {} dist/ \;
+          cd dist && sha256sum * > SHA256SUMS && cat SHA256SUMS
+
+      - name: publish
+        run: |
+          tag=${{ needs.version.outputs.tag }}
+          # A tag like v2.1.0-rc1 is not a stable release.
+          case "$tag" in *-*) prerelease=--prerelease ;; *) prerelease= ;; esac
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" dist/* --clobber
+          else
+            gh release create "$tag" --title "$tag" --generate-notes $prerelease dist/*
+          fi

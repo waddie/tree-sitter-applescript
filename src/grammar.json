@@ -4676,25 +4676,11 @@
     }
   ],
   "conflicts": [
-    [
-      "repeat_times",
-      "expression_statement"
-    ],
-    [
-      "transaction_statement",
-      "expression_statement"
-    ],
-    [
-      "application_command",
-      "expression_statement"
-    ],
-    [
-      "application_command"
-    ],
-    [
-      "list",
-      "record"
-    ],
+    ["repeat_times", "expression_statement"],
+    ["transaction_statement", "expression_statement"],
+    ["application_command", "expression_statement"],
+    ["application_command"],
+    ["list", "record"],
     [
       "direct_parameter",
       "labeled_parameter",
@@ -4710,62 +4696,20 @@
       "property_name",
       "_expression"
     ],
-    [
-      "parameter_list",
-      "property_name",
-      "_expression"
-    ],
-    [
-      "argument_list",
-      "parenthesized_expression"
-    ],
-    [
-      "with_clause"
-    ],
-    [
-      "using_clause",
-      "_expression"
-    ],
-    [
-      "element_access",
-      "property_access"
-    ],
-    [
-      "property_name",
-      "_expression"
-    ],
-    [
-      "property_name"
-    ],
-    [
-      "property_name",
-      "_identifier_or_keyword_token",
-      "_expression"
-    ],
-    [
-      "property_name",
-      "_identifier_or_keyword_token"
-    ],
-    [
-      "_identifier_or_keyword_token",
-      "script_statement"
-    ],
-    [
-      "property_name",
-      "record_entry"
-    ],
-    [
-      "on_error_clause",
-      "property_name",
-      "_expression"
-    ],
-    [
-      "if_statement"
-    ],
-    [
-      "if_statement",
-      "else_if_clause"
-    ]
+    ["parameter_list", "property_name", "_expression"],
+    ["argument_list", "parenthesized_expression"],
+    ["with_clause"],
+    ["using_clause", "_expression"],
+    ["element_access", "property_access"],
+    ["property_name", "_expression"],
+    ["property_name"],
+    ["property_name", "_identifier_or_keyword_token", "_expression"],
+    ["property_name", "_identifier_or_keyword_token"],
+    ["_identifier_or_keyword_token", "script_statement"],
+    ["property_name", "record_entry"],
+    ["on_error_clause", "property_name", "_expression"],
+    ["if_statement"],
+    ["if_statement", "else_if_clause"]
   ],
   "precedences": [],
   "externals": [

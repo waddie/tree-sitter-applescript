@@ -3,20 +3,17 @@
 // See LICENSE file for full license text
 
 export default grammar({
-  name: 'applescript',
+  name: "applescript",
 
-  externals: $ => [
-    $.method_call_label,  // Objective-C method call: stringWithString:
-    $.path_to_command,    // "path to" as atomic command
-    $.handler_label,      // Objective-C handler label: doJava (when followed by :)
+  externals: ($) => [
+    $.method_call_label, // Objective-C method call: stringWithString:
+    $.path_to_command, // "path to" as atomic command
+    $.handler_label, // Objective-C handler label: doJava (when followed by :)
   ],
 
-  extras: $ => [
-    $.comment,
-    /[\s\f\uFEFF\u2060\u200B]|\\\r?\n|¬\r?\n/,
-  ],
+  extras: ($) => [$.comment, /[\s\f\uFEFF\u2060\u200B]|\\\r?\n|¬\r?\n/],
 
-  conflicts: $ => [
+  conflicts: ($) => [
     // Repeat statements vs expression statements
     [$.repeat_times, $.expression_statement],
     [$.transaction_statement, $.expression_statement],
@@ -29,8 +26,21 @@ export default grammar({
     [$.list, $.record],
 
     // Parameter and expression ambiguities
-    [$.direct_parameter, $.labeled_parameter, $.application_command, $.property_name, $._expression, $._identifier_or_keyword_token],
-    [$.direct_parameter, $.labeled_parameter, $.application_command, $.property_name, $._expression],
+    [
+      $.direct_parameter,
+      $.labeled_parameter,
+      $.application_command,
+      $.property_name,
+      $._expression,
+      $._identifier_or_keyword_token,
+    ],
+    [
+      $.direct_parameter,
+      $.labeled_parameter,
+      $.application_command,
+      $.property_name,
+      $._expression,
+    ],
     [$.parameter_list, $.property_name, $._expression],
 
     // Handler call ambiguities (only for contexts with parentheses)
@@ -64,433 +74,481 @@ export default grammar({
   ],
 
   rules: {
-    source_file: $ => repeat(choice(
-      $.property_statement,
-      $.handler_definition,
-      $._statement,
-    )),
+    source_file: ($) =>
+      repeat(choice($.property_statement, $.handler_definition, $._statement)),
 
-    _statement: $ => choice(
-      $.tell_statement,
-      $.if_statement,
-      $.repeat_statement,
-      $.try_statement,
-      $.set_statement,
-      $.return_statement,
-      $.exit_statement,
-      $.error_statement,
-      $.considering_statement,
-      $.ignoring_statement,
-      $.timeout_statement,
-      $.transaction_statement,
-      $.use_statement,
-      $.script_statement,
-      $.application_command,
-      $.expression_statement,
-    ),
+    _statement: ($) =>
+      choice(
+        $.tell_statement,
+        $.if_statement,
+        $.repeat_statement,
+        $.try_statement,
+        $.set_statement,
+        $.return_statement,
+        $.exit_statement,
+        $.error_statement,
+        $.considering_statement,
+        $.ignoring_statement,
+        $.timeout_statement,
+        $.transaction_statement,
+        $.use_statement,
+        $.script_statement,
+        $.application_command,
+        $.expression_statement,
+      ),
 
     // Comments
-    comment: $ => choice(
-      seq('--', /.*/),
-      seq('#', /.*/),
-      seq('(*', repeat(choice(/[^*]/, /\*[^)]/)), '*)'),
-    ),
+    comment: ($) =>
+      choice(
+        seq("--", /.*/),
+        seq("#", /.*/),
+        seq("(*", repeat(choice(/[^*]/, /\*[^)]/)), "*)"),
+      ),
 
     // Tell Statement
-    tell_statement: $ => prec.right(choice(
-      seq(
-        'tell',
-        field('target', $._expression),
-        'to',
-        field('statement', $._statement),
+    tell_statement: ($) =>
+      prec.right(
+        choice(
+          seq(
+            "tell",
+            field("target", $._expression),
+            "to",
+            field("statement", $._statement),
+          ),
+          seq(
+            "tell",
+            field("target", $._expression),
+            repeat1($._statement),
+            "end",
+            optional("tell"),
+          ),
+          seq("tell", field("target", $._expression)),
+        ),
       ),
-      seq(
-        'tell',
-        field('target', $._expression),
-        repeat1($._statement),
-        'end',
-        optional('tell'),
-      ),
-      seq(
-        'tell',
-        field('target', $._expression),
-      ),
-    )),
 
     // If Statement
-    if_statement: $ => seq(
-      'if',
-      field('condition', $._expression),
-      'then',
-      choice(
-        $._statement,
-        seq(
-          repeat1($._statement),
-          repeat($.else_if_clause),
-          optional($.else_clause),
-          'end',
-          optional('if'),
+    if_statement: ($) =>
+      seq(
+        "if",
+        field("condition", $._expression),
+        "then",
+        choice(
+          $._statement,
+          seq(
+            repeat1($._statement),
+            repeat($.else_if_clause),
+            optional($.else_clause),
+            "end",
+            optional("if"),
+          ),
         ),
       ),
-    ),
 
-    else_if_clause: $ => seq(
-      'else',
-      'if',
-      field('condition', $._expression),
-      'then',
-      repeat1($._statement),
-    ),
+    else_if_clause: ($) =>
+      seq(
+        "else",
+        "if",
+        field("condition", $._expression),
+        "then",
+        repeat1($._statement),
+      ),
 
-    else_clause: $ => seq(
-      'else',
-      repeat1($._statement),
-    ),
+    else_clause: ($) => seq("else", repeat1($._statement)),
 
     // Repeat Statement
-    repeat_statement: $ => choice(
-      $.repeat_forever,
-      $.repeat_times,
-      $.repeat_until,
-      $.repeat_while,
-      $.repeat_with,
-      $.repeat_with_in,
-    ),
+    repeat_statement: ($) =>
+      choice(
+        $.repeat_forever,
+        $.repeat_times,
+        $.repeat_until,
+        $.repeat_while,
+        $.repeat_with,
+        $.repeat_with_in,
+      ),
 
-    repeat_forever: $ => prec.right(seq(
-      'repeat',
-      repeat1($._statement),
-      'end',
-      optional('repeat'),
-    )),
+    repeat_forever: ($) =>
+      prec.right(
+        seq("repeat", repeat1($._statement), "end", optional("repeat")),
+      ),
 
-    repeat_times: $ => prec.right(seq(
-      'repeat',
-      field('count', $._expression),
-      optional('times'),
-      repeat1($._statement),
-      'end',
-      optional('repeat'),
-    )),
+    repeat_times: ($) =>
+      prec.right(
+        seq(
+          "repeat",
+          field("count", $._expression),
+          optional("times"),
+          repeat1($._statement),
+          "end",
+          optional("repeat"),
+        ),
+      ),
 
-    repeat_until: $ => prec.right(seq(
-      'repeat',
-      'until',
-      field('condition', $._expression),
-      repeat1($._statement),
-      'end',
-      optional('repeat'),
-    )),
+    repeat_until: ($) =>
+      prec.right(
+        seq(
+          "repeat",
+          "until",
+          field("condition", $._expression),
+          repeat1($._statement),
+          "end",
+          optional("repeat"),
+        ),
+      ),
 
-    repeat_while: $ => prec.right(seq(
-      'repeat',
-      'while',
-      field('condition', $._expression),
-      repeat1($._statement),
-      'end',
-      optional('repeat'),
-    )),
+    repeat_while: ($) =>
+      prec.right(
+        seq(
+          "repeat",
+          "while",
+          field("condition", $._expression),
+          repeat1($._statement),
+          "end",
+          optional("repeat"),
+        ),
+      ),
 
-    repeat_with: $ => prec.right(seq(
-      'repeat',
-      'with',
-      field('variable', $.identifier),
-      'from',
-      field('start', $._expression),
-      'to',
-      field('end', $._expression),
-      optional(seq('by', field('step', $._expression))),
-      repeat1($._statement),
-      'end',
-      optional('repeat'),
-    )),
+    repeat_with: ($) =>
+      prec.right(
+        seq(
+          "repeat",
+          "with",
+          field("variable", $.identifier),
+          "from",
+          field("start", $._expression),
+          "to",
+          field("end", $._expression),
+          optional(seq("by", field("step", $._expression))),
+          repeat1($._statement),
+          "end",
+          optional("repeat"),
+        ),
+      ),
 
-    repeat_with_in: $ => prec.right(seq(
-      'repeat',
-      'with',
-      field('variable', $.identifier),
-      'in',
-      field('list', $._expression),
-      repeat1($._statement),
-      'end',
-      optional('repeat'),
-    )),
+    repeat_with_in: ($) =>
+      prec.right(
+        seq(
+          "repeat",
+          "with",
+          field("variable", $.identifier),
+          "in",
+          field("list", $._expression),
+          repeat1($._statement),
+          "end",
+          optional("repeat"),
+        ),
+      ),
 
     // Try Statement
-    try_statement: $ => prec.right(seq(
-      'try',
-      repeat1($._statement),
-      repeat($.on_error_clause),
-      'end',
-      optional('try'),
-    )),
+    try_statement: ($) =>
+      prec.right(
+        seq(
+          "try",
+          repeat1($._statement),
+          repeat($.on_error_clause),
+          "end",
+          optional("try"),
+        ),
+      ),
 
-    on_error_clause: $ => seq(
-      'on',
-      'error',
-      optional(field('message_var', $.identifier)),
-      optional(seq('number', field('number_var', $.identifier))),
-      optional(seq('from', field('from_var', $.identifier))),
-      optional(seq('partial', 'result', field('partial_var', $.identifier))),
-      optional(seq('to', field('to_var', $.identifier))),
-      repeat1($._statement),
-    ),
+    on_error_clause: ($) =>
+      seq(
+        "on",
+        "error",
+        optional(field("message_var", $.identifier)),
+        optional(seq("number", field("number_var", $.identifier))),
+        optional(seq("from", field("from_var", $.identifier))),
+        optional(seq("partial", "result", field("partial_var", $.identifier))),
+        optional(seq("to", field("to_var", $.identifier))),
+        repeat1($._statement),
+      ),
 
     // Set Statement
-    set_statement: $ => seq(
-      choice('set', 'copy'),
-      field('target', $._expression),
-      'to',
-      field('value', $._expression),
-    ),
+    set_statement: ($) =>
+      seq(
+        choice("set", "copy"),
+        field("target", $._expression),
+        "to",
+        field("value", $._expression),
+      ),
 
     // Return Statement
-    return_statement: $ => prec.right(seq(
-      'return',
-      optional(field('value', $._expression)),
-    )),
+    return_statement: ($) =>
+      prec.right(seq("return", optional(field("value", $._expression)))),
 
     // Exit Statement
-    exit_statement: $ => prec.right(seq(
-      'exit',
-      optional('repeat'),
-    )),
+    exit_statement: ($) => prec.right(seq("exit", optional("repeat"))),
 
     // Error Statement
-    error_statement: $ => prec.right(seq(
-      'error',
-      optional(choice(
-        seq(field('message', $._expression), repeat($.error_clause)),
-        repeat1($.error_clause),
-      )),
-    )),
+    error_statement: ($) =>
+      prec.right(
+        seq(
+          "error",
+          optional(
+            choice(
+              seq(field("message", $._expression), repeat($.error_clause)),
+              repeat1($.error_clause),
+            ),
+          ),
+        ),
+      ),
 
-    error_clause: $ => choice(
-      seq('number', field('number', $._expression)),
-      seq('from', field('from', $._expression)),
-      seq('partial', 'result', field('partial', $._expression)),
-      seq('to', field('to', $._expression)),
-    ),
+    error_clause: ($) =>
+      choice(
+        seq("number", field("number", $._expression)),
+        seq("from", field("from", $._expression)),
+        seq("partial", "result", field("partial", $._expression)),
+        seq("to", field("to", $._expression)),
+      ),
 
     // Considering/Ignoring Statements
-    considering_statement: $ => prec.right(seq(
-      'considering',
-      $.considering_terms,
-      repeat1($._statement),
-      'end',
-      optional('considering'),
-    )),
+    considering_statement: ($) =>
+      prec.right(
+        seq(
+          "considering",
+          $.considering_terms,
+          repeat1($._statement),
+          "end",
+          optional("considering"),
+        ),
+      ),
 
-    ignoring_statement: $ => prec.right(seq(
-      'ignoring',
-      $.considering_terms,
-      repeat1($._statement),
-      'end',
-      optional('ignoring'),
-    )),
+    ignoring_statement: ($) =>
+      prec.right(
+        seq(
+          "ignoring",
+          $.considering_terms,
+          repeat1($._statement),
+          "end",
+          optional("ignoring"),
+        ),
+      ),
 
-    considering_terms: $ => seq(
-      $.considering_term,
-      repeat(seq(optional(','), optional('and'), $.considering_term)),
-    ),
+    considering_terms: ($) =>
+      seq(
+        $.considering_term,
+        repeat(seq(optional(","), optional("and"), $.considering_term)),
+      ),
 
-    considering_term: $ => choice(
-      'case',
-      'diacriticals',
-      'expansion',
-      'hyphens',
-      'punctuation',
-      'white space',
-      'numeric strings',
-    ),
+    considering_term: ($) =>
+      choice(
+        "case",
+        "diacriticals",
+        "expansion",
+        "hyphens",
+        "punctuation",
+        "white space",
+        "numeric strings",
+      ),
 
     // Timeout Statement
-    timeout_statement: $ => seq(
-      'with',
-      'timeout',
-      optional('of'),
-      field('duration', $._expression),
-      optional('seconds'),
-      repeat1($._statement),
-      'end',
-      optional('timeout'),
-    ),
+    timeout_statement: ($) =>
+      seq(
+        "with",
+        "timeout",
+        optional("of"),
+        field("duration", $._expression),
+        optional("seconds"),
+        repeat1($._statement),
+        "end",
+        optional("timeout"),
+      ),
 
     // Transaction Statement
-    transaction_statement: $ => seq(
-      'with',
-      'transaction',
-      optional(seq(optional('of'), field('session', $._expression))),
-      repeat1($._statement),
-      'end',
-      optional('transaction'),
-    ),
+    transaction_statement: ($) =>
+      seq(
+        "with",
+        "transaction",
+        optional(seq(optional("of"), field("session", $._expression))),
+        repeat1($._statement),
+        "end",
+        optional("transaction"),
+      ),
 
     // Use Statement
-    use_statement: $ => seq(
-      'use',
-      choice(
-        seq('scripting', 'additions'),
-        seq('AppleScript', 'version', $.string),
-        seq('framework', $.string),
-        seq(
-          optional(seq(field('alias', $.identifier), ':')),
-          'script',
-          $.string,
-        ),
-        seq(
-          optional('application'),
-          field('name', $.string),
-          optional(seq('version', field('version', $.string))),
+    use_statement: ($) =>
+      seq(
+        "use",
+        choice(
+          seq("scripting", "additions"),
+          seq("AppleScript", "version", $.string),
+          seq("framework", $.string),
+          seq(
+            optional(seq(field("alias", $.identifier), ":")),
+            "script",
+            $.string,
+          ),
+          seq(
+            optional("application"),
+            field("name", $.string),
+            optional(seq("version", field("version", $.string))),
+          ),
         ),
       ),
-    ),
 
     // Script Statement
-    script_statement: $ => prec.right(seq(
-      'script',
-      field('name', $.identifier),
-      repeat(choice(
-        $.property_statement,
-        $.handler_definition,
-        $._statement,
-      )),
-      'end',
-      optional('script'),
-    )),
+    script_statement: ($) =>
+      prec.right(
+        seq(
+          "script",
+          field("name", $.identifier),
+          repeat(
+            choice($.property_statement, $.handler_definition, $._statement),
+          ),
+          "end",
+          optional("script"),
+        ),
+      ),
 
     // Property Statement
-    property_statement: $ => seq(
-      'property',
-      field('name', $.identifier),
-      ':',
-      field('value', $._expression),
-    ),
+    property_statement: ($) =>
+      seq(
+        "property",
+        field("name", $.identifier),
+        ":",
+        field("value", $._expression),
+      ),
 
     // Handler Definition
-    handler_definition: $ => choice(
-      $.simple_handler,
-      $.positional_handler,
-      $.labeled_handler,
-    ),
+    handler_definition: ($) =>
+      choice($.simple_handler, $.positional_handler, $.labeled_handler),
 
-    simple_handler: $ => prec.right(10, seq(
-      'on',
-      field('name', $.identifier),
-      '(',
-      optional($.parameter_list),
-      ')',
-      repeat1($._statement),
-      'end',
-      optional(field('end_name', $.identifier)),
-    )),
+    simple_handler: ($) =>
+      prec.right(
+        10,
+        seq(
+          "on",
+          field("name", $.identifier),
+          "(",
+          optional($.parameter_list),
+          ")",
+          repeat1($._statement),
+          "end",
+          optional(field("end_name", $.identifier)),
+        ),
+      ),
 
-    positional_handler: $ => prec.right(10, choice(
-      // Regular positional handler
-      seq(
-        'on',
-        field('name', $.identifier),
-        optional($.direct_parameter),
-        repeat($.labeled_parameter),
-        repeat1($._statement),
-        'end',
-        optional(field('end_name', $.identifier)),
+    positional_handler: ($) =>
+      prec.right(
+        10,
+        choice(
+          // Regular positional handler
+          seq(
+            "on",
+            field("name", $.identifier),
+            optional($.direct_parameter),
+            repeat($.labeled_parameter),
+            repeat1($._statement),
+            "end",
+            optional(field("end_name", $.identifier)),
+          ),
+          // Objective-C style positional handler: on label:param label:param
+          seq(
+            "on",
+            field("name", alias($.handler_label, $.identifier)),
+            alias($.objc_first_parameter, $.labeled_parameter),
+            repeat(alias($.objc_parameter, $.labeled_parameter)),
+            repeat1($._statement),
+            "end",
+            optional(field("end_name", $.identifier)),
+          ),
+        ),
       ),
-      // Objective-C style positional handler: on label:param label:param
-      seq(
-        'on',
-        field('name', alias($.handler_label, $.identifier)),
-        alias($.objc_first_parameter, $.labeled_parameter),
-        repeat(alias($.objc_parameter, $.labeled_parameter)),
-        repeat1($._statement),
-        'end',
-        optional(field('end_name', $.identifier)),
-      ),
-    )),
 
-    labeled_handler: $ => prec.right(10, seq(
-      'to',
-      field('name', $.identifier),
-      optional($.direct_parameter),
-      repeat($.labeled_parameter),
-      repeat1($._statement),
-      'end',
-      optional(field('end_name', $.identifier)),
-    )),
+    labeled_handler: ($) =>
+      prec.right(
+        10,
+        seq(
+          "to",
+          field("name", $.identifier),
+          optional($.direct_parameter),
+          repeat($.labeled_parameter),
+          repeat1($._statement),
+          "end",
+          optional(field("end_name", $.identifier)),
+        ),
+      ),
 
-    direct_parameter: $ => prec(1, field('parameter', choice(
-      $.identifier,
-      $.string,
-      $.number,
-      $.every_document,
-    ))),
+    direct_parameter: ($) =>
+      prec(
+        1,
+        field(
+          "parameter",
+          choice($.identifier, $.string, $.number, $.every_document),
+        ),
+      ),
 
-    labeled_parameter: $ => prec(2, choice(
-      seq(
-        field('label', $.identifier),
-        field('parameter', choice($.identifier, $._expression)),
+    labeled_parameter: ($) =>
+      prec(
+        2,
+        choice(
+          seq(
+            field("label", $.identifier),
+            field("parameter", choice($.identifier, $._expression)),
+          ),
+          seq(
+            field("label", $.identifier),
+            ":",
+            field("parameter", choice($.identifier, $._expression)),
+          ),
+          // Objective-C style: handler_label appears as identifier in parse tree
+          seq(
+            field("label", alias($.handler_label, $.identifier)),
+            ":",
+            field("parameter", choice($.identifier, $._expression)),
+          ),
+        ),
       ),
-      seq(
-        field('label', $.identifier),
-        ':',
-        field('parameter', choice($.identifier, $._expression)),
-      ),
-      // Objective-C style: handler_label appears as identifier in parse tree
-      seq(
-        field('label', alias($.handler_label, $.identifier)),
-        ':',
-        field('parameter', choice($.identifier, $._expression)),
-      ),
-    )),
 
     // Objective-C style first parameter (label is implicit from handler name)
-    objc_first_parameter: $ => seq(
-      ':',
-      field('parameter', $.identifier),
-    ),
+    objc_first_parameter: ($) => seq(":", field("parameter", $.identifier)),
 
     // Objective-C style subsequent parameters
-    objc_parameter: $ => seq(
-      field('label', alias($.handler_label, $.identifier)),
-      ':',
-      field('parameter', $.identifier),
-    ),
+    objc_parameter: ($) =>
+      seq(
+        field("label", alias($.handler_label, $.identifier)),
+        ":",
+        field("parameter", $.identifier),
+      ),
 
-    parameter_list: $ => seq(
-      $.identifier,
-      repeat(seq(',', $.identifier)),
-    ),
+    parameter_list: ($) => seq($.identifier, repeat(seq(",", $.identifier))),
 
     // Known multi-word commands (tokens for commands without keywords, sequences for those with keywords)
-    system_attribute: $ => token(prec(10, seq('system', /\s+/, 'attribute'))),
-    do_shell_script: $ => token(prec(10, seq('do', /\s+/, 'shell', /\s+/, 'script'))),
-    do_javascript: $ => token(prec(10, seq('do', /\s+/, /[Jj]ava[Ss]cript/))),
+    system_attribute: ($) => token(prec(10, seq("system", /\s+/, "attribute"))),
+    do_shell_script: ($) =>
+      token(prec(10, seq("do", /\s+/, "shell", /\s+/, "script"))),
+    do_javascript: ($) => token(prec(10, seq("do", /\s+/, /[Jj]ava[Ss]cript/))),
     // path_to: Disabled for now due to conflicts with "POSIX path of" expressions
-    write_text: $ => token(prec(10, seq('write', /\s+/, 'text'))),
-    create_window: $ => token(prec(10, seq('create', /\s+/, 'window'))),
-    create_tab: $ => token(prec(10, seq('create', /\s+/, 'tab'))),
+    write_text: ($) => token(prec(10, seq("write", /\s+/, "text"))),
+    create_window: ($) => token(prec(10, seq("create", /\s+/, "window"))),
+    create_tab: ($) => token(prec(10, seq("create", /\s+/, "tab"))),
 
     // Known multi-word property names (common Terminal.app and other app properties)
-    current_session: $ => token(prec(10, seq('current', /\s+/, 'session'))),
-    current_window: $ => token(prec(10, seq('current', /\s+/, 'window'))),
-    current_tab: $ => token(prec(10, seq('current', /\s+/, 'tab'))),
-    first_window: $ => token(prec(10, seq('first', /\s+/, 'window'))),
-    first_process: $ => token(prec(10, seq('first', /\s+/, 'process'))),
-    first_button: $ => token(prec(10, seq('first', /\s+/, 'button'))),
-    first_document: $ => token(prec(10, seq('first', /\s+/, 'document'))),
-    first_item: $ => token(prec(10, seq('first', /\s+/, 'item'))),
-    front_document: $ => token(prec(10, seq('front', /\s+/, 'document'))),
-    front_window: $ => token(prec(10, seq('front', /\s+/, 'window'))),
-    selected_tab: $ => token(prec(10, seq('selected', /\s+/, 'tab'))),
-    selected_window: $ => token(prec(10, seq('selected', /\s+/, 'window'))),
-    used_script_library_files: $ => token(prec(100, seq('used', /\s+/, 'script', /\s+/, 'library', /\s+/, 'files'))),
-    every_item: $ => token(prec(10, seq('every', /\s+/, 'item'))),
-    every_window: $ => token(prec(10, seq('every', /\s+/, 'window'))),
-    every_document: $ => token(prec(10, seq('every', /\s+/, 'document'))),
+    current_session: ($) => token(prec(10, seq("current", /\s+/, "session"))),
+    current_window: ($) => token(prec(10, seq("current", /\s+/, "window"))),
+    current_tab: ($) => token(prec(10, seq("current", /\s+/, "tab"))),
+    first_window: ($) => token(prec(10, seq("first", /\s+/, "window"))),
+    first_process: ($) => token(prec(10, seq("first", /\s+/, "process"))),
+    first_button: ($) => token(prec(10, seq("first", /\s+/, "button"))),
+    first_document: ($) => token(prec(10, seq("first", /\s+/, "document"))),
+    first_item: ($) => token(prec(10, seq("first", /\s+/, "item"))),
+    front_document: ($) => token(prec(10, seq("front", /\s+/, "document"))),
+    front_window: ($) => token(prec(10, seq("front", /\s+/, "window"))),
+    selected_tab: ($) => token(prec(10, seq("selected", /\s+/, "tab"))),
+    selected_window: ($) => token(prec(10, seq("selected", /\s+/, "window"))),
+    used_script_library_files: ($) =>
+      token(
+        prec(
+          100,
+          seq("used", /\s+/, "script", /\s+/, "library", /\s+/, "files"),
+        ),
+      ),
+    every_item: ($) => token(prec(10, seq("every", /\s+/, "item"))),
+    every_window: ($) => token(prec(10, seq("every", /\s+/, "window"))),
+    every_document: ($) => token(prec(10, seq("every", /\s+/, "document"))),
     // UI Scripting patterns
-    scroll_area: $ => token(prec(10, seq('scroll', /\s+/, 'area'))),
-    radio_group: $ => token(prec(10, seq('radio', /\s+/, 'group'))),
-    radio_button: $ => token(prec(10, seq('radio', /\s+/, 'button'))),
+    scroll_area: ($) => token(prec(10, seq("scroll", /\s+/, "area"))),
+    radio_group: ($) => token(prec(10, seq("radio", /\s+/, "group"))),
+    radio_button: ($) => token(prec(10, seq("radio", /\s+/, "button"))),
 
     // Application Command
     //
@@ -499,324 +557,423 @@ export default grammar({
     // command name, to an argument, or to neither. Flattening them into a
     // single prec.right forces a new conflict declaration at every site that
     // consumes a command, so leave them alone.
-    application_command: $ => choice(
-      // Known multi-word commands (highest precedence). path_to_command is
-      // deliberately absent: it is only used by path_to_expression.
-      prec.right(5, seq(
-        field('command', choice(
-          $.system_attribute,
-          $.do_shell_script,
-          $.do_javascript,
-          $.write_text,
-          $.create_window,
-          $.create_tab,
-        )),
-        repeat(choice($.direct_parameter, $.labeled_parameter, $._expression)),
-        optional(choice($.with_clause, $.without_clause, $.using_clause)),
-      )),
-      // A bare identifier needs at least one argument, or it is just an
-      // identifier expression.
-      prec.right(2, seq(
-        field('command', choice(
-          $.identifier,
-          alias(seq($.identifier, repeat1($.identifier)), $.property_name),
-        )),
-        repeat1(choice($.direct_parameter, $.labeled_parameter, $._expression)),
-        optional(choice($.with_clause, $.without_clause, $.using_clause)),
-      )),
-      // Multi-word command without arguments (lower precedence).
-      prec.right(1, seq(
-        field('command', alias(seq($.identifier, repeat1($.identifier)), $.property_name)),
-        optional(choice($.with_clause, $.without_clause, $.using_clause)),
-      )),
-    ),
+    application_command: ($) =>
+      choice(
+        // Known multi-word commands (highest precedence). path_to_command is
+        // deliberately absent: it is only used by path_to_expression.
+        prec.right(
+          5,
+          seq(
+            field(
+              "command",
+              choice(
+                $.system_attribute,
+                $.do_shell_script,
+                $.do_javascript,
+                $.write_text,
+                $.create_window,
+                $.create_tab,
+              ),
+            ),
+            repeat(
+              choice($.direct_parameter, $.labeled_parameter, $._expression),
+            ),
+            optional(choice($.with_clause, $.without_clause, $.using_clause)),
+          ),
+        ),
+        // A bare identifier needs at least one argument, or it is just an
+        // identifier expression.
+        prec.right(
+          2,
+          seq(
+            field(
+              "command",
+              choice(
+                $.identifier,
+                alias(
+                  seq($.identifier, repeat1($.identifier)),
+                  $.property_name,
+                ),
+              ),
+            ),
+            repeat1(
+              choice($.direct_parameter, $.labeled_parameter, $._expression),
+            ),
+            optional(choice($.with_clause, $.without_clause, $.using_clause)),
+          ),
+        ),
+        // Multi-word command without arguments (lower precedence).
+        prec.right(
+          1,
+          seq(
+            field(
+              "command",
+              alias(seq($.identifier, repeat1($.identifier)), $.property_name),
+            ),
+            optional(choice($.with_clause, $.without_clause, $.using_clause)),
+          ),
+        ),
+      ),
 
-    with_clause: $ => seq(
-      'with',
-      field('option', $.property_name),
-      optional(field('value', $._expression)),
-    ),
+    with_clause: ($) =>
+      seq(
+        "with",
+        field("option", $.property_name),
+        optional(field("value", $._expression)),
+      ),
 
-    without_clause: $ => seq(
-      'without',
-      field('option', $.property_name),
-    ),
+    without_clause: ($) => seq("without", field("option", $.property_name)),
 
-    using_clause: $ => seq(
-      'using',
-      field('modifiers', choice(
-        prec.dynamic(1, $.property_name),  // Prefer multi-word like "command down"
-        $._expression,
-      )),
-    ),
+    using_clause: ($) =>
+      seq(
+        "using",
+        field(
+          "modifiers",
+          choice(
+            prec.dynamic(1, $.property_name), // Prefer multi-word like "command down"
+            $._expression,
+          ),
+        ),
+      ),
 
     // Property name (can be multi-word)
-    property_name: $ => choice(
-      // Known multi-word property tokens (highest precedence)
-      $.current_session,
-      $.current_window,
-      $.current_tab,
-      $.first_window,
-      $.first_process,
-      $.first_button,
-      $.first_document,
-      $.first_item,
-      $.front_document,
-      $.front_window,
-      $.selected_tab,
-      $.selected_window,
-      $.every_item,
-      $.every_window,
-      $.every_document,
-      $.used_script_library_files,
-      $.scroll_area,
-      $.radio_group,
-      $.radio_button,
-      // Generic multi-word properties (any sequence of 2+ identifiers/keywords)
-      // Use dynamic precedence to prefer this over keyword matches in expression contexts
-      prec.dynamic(2, seq($._identifier_or_keyword_token, repeat1($._identifier_or_keyword_token))),
-      // Single identifier (lowest precedence)
-      prec.dynamic(-1, $.identifier),
-    ),
+    property_name: ($) =>
+      choice(
+        // Known multi-word property tokens (highest precedence)
+        $.current_session,
+        $.current_window,
+        $.current_tab,
+        $.first_window,
+        $.first_process,
+        $.first_button,
+        $.first_document,
+        $.first_item,
+        $.front_document,
+        $.front_window,
+        $.selected_tab,
+        $.selected_window,
+        $.every_item,
+        $.every_window,
+        $.every_document,
+        $.used_script_library_files,
+        $.scroll_area,
+        $.radio_group,
+        $.radio_button,
+        // Generic multi-word properties (any sequence of 2+ identifiers/keywords)
+        // Use dynamic precedence to prefer this over keyword matches in expression contexts
+        prec.dynamic(
+          2,
+          seq(
+            $._identifier_or_keyword_token,
+            repeat1($._identifier_or_keyword_token),
+          ),
+        ),
+        // Single identifier (lowest precedence)
+        prec.dynamic(-1, $.identifier),
+      ),
 
     // Identifier or keyword used as identifier (for property names that contain keywords)
-    _identifier_or_keyword_token: $ => choice(
-      $.identifier,
-      alias('script', $.identifier),
-      alias('text', $.identifier),
-      alias('library', $.identifier),
-      alias('used', $.identifier),
-      alias('source', $.identifier),
-      alias('files', $.identifier),
-      alias('line', $.identifier),
-      alias('endings', $.identifier),
-    ),
+    _identifier_or_keyword_token: ($) =>
+      choice(
+        $.identifier,
+        alias("script", $.identifier),
+        alias("text", $.identifier),
+        alias("library", $.identifier),
+        alias("used", $.identifier),
+        alias("source", $.identifier),
+        alias("files", $.identifier),
+        alias("line", $.identifier),
+        alias("endings", $.identifier),
+      ),
 
     // Expression Statement
-    expression_statement: $ => $._expression,
+    expression_statement: ($) => $._expression,
 
     // Objective-C Method Call (AppleScriptObjC)
-    method_call: $ => prec.right(16, seq(
-      field('object', $._expression),
-      '\'s',
-      field('method', $.method_call_label),
-      ':',
-      field('argument', $._expression),
-      // TODO: Support multiple labeled parameters
-    )),
+    method_call: ($) =>
+      prec.right(
+        16,
+        seq(
+          field("object", $._expression),
+          "'s",
+          field("method", $.method_call_label),
+          ":",
+          field("argument", $._expression),
+          // TODO: Support multiple labeled parameters
+        ),
+      ),
 
     // Path to expression (special case of command used as expression)
-    path_to_expression: $ => prec(14, seq(
-      $.path_to_command,
-      choice(
-        prec.dynamic(1, $.property_name),  // Prefer multi-word properties
-        $._expression,                       // Fallback to any expression
+    path_to_expression: ($) =>
+      prec(
+        14,
+        seq(
+          $.path_to_command,
+          choice(
+            prec.dynamic(1, $.property_name), // Prefer multi-word properties
+            $._expression, // Fallback to any expression
+          ),
+        ),
       ),
-    )),
 
     // Expressions
-    _expression: $ => choice(
-      $.binary_expression,
-      $.unary_expression,
-      $.type_cast,  // Type cast with 'as' keyword
-      $.parenthesized_expression,
-      $.application_expression,
-      $.path_to_expression,  // "path to" command in expression context
-      $.method_call,  // Must be before property_access (higher precedence)
-      $.handler_call,  // Must be before property_access (uses same 's syntax)
-      $.property_access,
-      $.element_access,
-      $.list,
-      $.record,
-      $.property_name,  // Multi-word properties - no negative precedence
-      $.identifier,
-      $.string,
-      $.number,
-      $.boolean,
-      $.missing_value,
-      $.current_application,
-      $.script_reference,
-      $.reference_expression,
-    ),
+    _expression: ($) =>
+      choice(
+        $.binary_expression,
+        $.unary_expression,
+        $.type_cast, // Type cast with 'as' keyword
+        $.parenthesized_expression,
+        $.application_expression,
+        $.path_to_expression, // "path to" command in expression context
+        $.method_call, // Must be before property_access (higher precedence)
+        $.handler_call, // Must be before property_access (uses same 's syntax)
+        $.property_access,
+        $.element_access,
+        $.list,
+        $.record,
+        $.property_name, // Multi-word properties - no negative precedence
+        $.identifier,
+        $.string,
+        $.number,
+        $.boolean,
+        $.missing_value,
+        $.current_application,
+        $.script_reference,
+        $.reference_expression,
+      ),
 
-    binary_expression: $ => {
+    binary_expression: ($) => {
       const table = [
-        [prec.left, 12, '^'],
-        [prec.left, 11, choice('*', '/', 'div', 'mod', '÷')],
-        [prec.left, 10, choice('+', '-', '&')],
-        [prec.left, 7, choice('and', 'or')],
-        [prec.left, 6, choice(
-          '=', '≠', '>', '<', '≥', '≤', '>=', '<=',
-          'equals', 'is equal to', 'is equal', 'equal to',
-          'is not', 'is not equal to', 'is not equal', 'isn\'t', 'isn\'t equal to',
-          'is greater than', 'greater than', 'comes after',
-          'is less than', 'less than', 'comes before',
-          'is greater than or equal to', 'is greater than or equal',
-          'is less than or equal to', 'is less than or equal',
-          'is',
-        )],
-        [prec.left, 5, choice(
-          'contains', 'contain', 'does not contain', 'doesn\'t contain',
-          'is in', 'is contained by',
-          'is not in', 'is not contained by',
-          'starts with', 'start with', 'begins with', 'begin with',
-          'ends with', 'end with',
-        )],
+        [prec.left, 12, "^"],
+        [prec.left, 11, choice("*", "/", "div", "mod", "÷")],
+        [prec.left, 10, choice("+", "-", "&")],
+        [prec.left, 7, choice("and", "or")],
+        [
+          prec.left,
+          6,
+          choice(
+            "=",
+            "≠",
+            ">",
+            "<",
+            "≥",
+            "≤",
+            ">=",
+            "<=",
+            "equals",
+            "is equal to",
+            "is equal",
+            "equal to",
+            "is not",
+            "is not equal to",
+            "is not equal",
+            "isn't",
+            "isn't equal to",
+            "is greater than",
+            "greater than",
+            "comes after",
+            "is less than",
+            "less than",
+            "comes before",
+            "is greater than or equal to",
+            "is greater than or equal",
+            "is less than or equal to",
+            "is less than or equal",
+            "is",
+          ),
+        ],
+        [
+          prec.left,
+          5,
+          choice(
+            "contains",
+            "contain",
+            "does not contain",
+            "doesn't contain",
+            "is in",
+            "is contained by",
+            "is not in",
+            "is not contained by",
+            "starts with",
+            "start with",
+            "begins with",
+            "begin with",
+            "ends with",
+            "end with",
+          ),
+        ],
       ];
 
-      return choice(...table.map(([fn, precedence, operator]) =>
-        fn(precedence, seq(
-          field('left', $._expression),
-          field('operator', operator),
-          field('right', $._expression),
-        ))
-      ));
+      return choice(
+        ...table.map(([fn, precedence, operator]) =>
+          fn(
+            precedence,
+            seq(
+              field("left", $._expression),
+              field("operator", operator),
+              field("right", $._expression),
+            ),
+          ),
+        ),
+      );
     },
 
     // Type cast expression (e.g., "x as text", "(path to home) as alias")
-    type_cast: $ => prec.left(4, seq(
-      field('value', $._expression),
-      'as',
-      field('type', $.identifier),
-    )),
+    type_cast: ($) =>
+      prec.left(
+        4,
+        seq(field("value", $._expression), "as", field("type", $.identifier)),
+      ),
 
-    unary_expression: $ => choice(
-      prec(13, seq('-', field('operand', $._expression))),
-      prec(13, seq('+', field('operand', $._expression))),
-      prec(8, seq('not', field('operand', $._expression))),
-    ),
-
-    parenthesized_expression: $ => seq(
-      '(',
+    unary_expression: ($) =>
       choice(
-        $._expression,
-        $.application_command,  // Allow commands in parentheses (e.g., for command results)
+        prec(13, seq("-", field("operand", $._expression))),
+        prec(13, seq("+", field("operand", $._expression))),
+        prec(8, seq("not", field("operand", $._expression))),
       ),
-      ')',
-    ),
 
-    application_expression: $ => prec(14, seq(
-      'application',
-      field('name', choice($.string, $.identifier)),
-    )),
-
-    property_access: $ => prec.left(15, seq(
-      field('object', $._expression),
-      '\'s',
-      field('property', $.property_name),
-    )),
-
-    element_access: $ => prec.left(15, choice(
-      // Possessive form: object's element [index]
+    parenthesized_expression: ($) =>
       seq(
-        field('object', $._expression),
-        '\'s',
-        field('element', $.property_name),
-        optional(field('index', $.number)),
-      ),
-      // Of form: element [index] of object
-      seq(
-        field('element', $.property_name),
+        "(",
         choice(
-          seq(field('index', $.number), 'of', field('object', $._expression)),
-          seq('of', field('object', $._expression)),
-          field('index', $.number),  // Allow implicit object (e.g., "window 1")
+          $._expression,
+          $.application_command, // Allow commands in parentheses (e.g., for command results)
+        ),
+        ")",
+      ),
+
+    application_expression: ($) =>
+      prec(
+        14,
+        seq("application", field("name", choice($.string, $.identifier))),
+      ),
+
+    property_access: ($) =>
+      prec.left(
+        15,
+        seq(
+          field("object", $._expression),
+          "'s",
+          field("property", $.property_name),
         ),
       ),
-    )),
 
-    handler_call: $ => prec.dynamic(5, choice(
-      // With object: obj's handler(args)
-      prec.left(16, seq(
-        field('object', $._expression),
-        '\'s',
-        field('name', $.identifier),
-        '(',
-        optional($.argument_list),
-        ')',
-      )),
-      // Without object: handler(args)
-      prec(3, seq(
-        field('name', $.identifier),
-        '(',
-        optional($.argument_list),
-        ')',
-      )),
-    )),
+    element_access: ($) =>
+      prec.left(
+        15,
+        choice(
+          // Possessive form: object's element [index]
+          seq(
+            field("object", $._expression),
+            "'s",
+            field("element", $.property_name),
+            optional(field("index", $.number)),
+          ),
+          // Of form: element [index] of object
+          seq(
+            field("element", $.property_name),
+            choice(
+              seq(
+                field("index", $.number),
+                "of",
+                field("object", $._expression),
+              ),
+              seq("of", field("object", $._expression)),
+              field("index", $.number), // Allow implicit object (e.g., "window 1")
+            ),
+          ),
+        ),
+      ),
 
-    argument_list: $ => seq(
-      $._expression,
-      repeat(seq(',', $._expression)),
-    ),
+    handler_call: ($) =>
+      prec.dynamic(
+        5,
+        choice(
+          // With object: obj's handler(args)
+          prec.left(
+            16,
+            seq(
+              field("object", $._expression),
+              "'s",
+              field("name", $.identifier),
+              "(",
+              optional($.argument_list),
+              ")",
+            ),
+          ),
+          // Without object: handler(args)
+          prec(
+            3,
+            seq(
+              field("name", $.identifier),
+              "(",
+              optional($.argument_list),
+              ")",
+            ),
+          ),
+        ),
+      ),
 
-    reference_expression: $ => seq(
-      choice('a ref to', 'a reference to', 'ref to', 'reference to'),
-      field('target', $._expression),
-    ),
+    argument_list: ($) => seq($._expression, repeat(seq(",", $._expression))),
+
+    reference_expression: ($) =>
+      seq(
+        choice("a ref to", "a reference to", "ref to", "reference to"),
+        field("target", $._expression),
+      ),
 
     // Literals
-    identifier: $ => choice(
-      /[A-Za-z_][A-Za-z0-9_]*/,
-      seq('|', /[^|]+/, '|'),
-    ),
+    identifier: ($) => choice(/[A-Za-z_][A-Za-z0-9_]*/, seq("|", /[^|]+/, "|")),
 
-    string: $ => seq(
-      '"',
-      repeat(choice(
-        /[^"\\]+/,
-        /\\./,
-      )),
-      '"',
-    ),
+    string: ($) => seq('"', repeat(choice(/[^"\\]+/, /\\./)), '"'),
 
-    number: $ => choice(
-      $.integer,
-      $.real,
-    ),
+    number: ($) => choice($.integer, $.real),
 
-    integer: $ => /[0-9]+/,
+    integer: ($) => /[0-9]+/,
 
-    real: $ => choice(
-      /[0-9]+\.[0-9]+/,
-      /[0-9]+(\.[0-9]+)?[eE][+-]?[0-9]+/,
-    ),
+    real: ($) => choice(/[0-9]+\.[0-9]+/, /[0-9]+(\.[0-9]+)?[eE][+-]?[0-9]+/),
 
-    boolean: $ => choice('true', 'false', 'yes', 'no'),
+    boolean: ($) => choice("true", "false", "yes", "no"),
 
-    missing_value: $ => seq('missing', 'value'),
+    missing_value: ($) => seq("missing", "value"),
 
-    current_application: $ => token(seq('current', /\s+/, 'application')),
+    current_application: ($) => token(seq("current", /\s+/, "application")),
 
-    script_reference: $ => seq('script', $.string),
+    script_reference: ($) => seq("script", $.string),
 
-    list: $ => seq(
-      '{',
-      optional(seq(
-        $._expression,
-        repeat(seq(',', $._expression)),
-        optional(','),
-      )),
-      '}',
-    ),
+    list: ($) =>
+      seq(
+        "{",
+        optional(
+          seq($._expression, repeat(seq(",", $._expression)), optional(",")),
+        ),
+        "}",
+      ),
 
-    record: $ => seq(
-      '{',
-      optional(seq(
-        $.record_entry,
-        repeat(seq(',', $.record_entry)),
-        optional(','),
-      )),
-      '}',
-    ),
+    record: ($) =>
+      seq(
+        "{",
+        optional(
+          seq($.record_entry, repeat(seq(",", $.record_entry)), optional(",")),
+        ),
+        "}",
+      ),
 
-    record_entry: $ => prec.dynamic(3, seq(
-      field('key', choice(
-        prec.dynamic(1, $.identifier),  // Prefer plain identifier for single-word keys
-        $.property_name,                // Use property_name for multi-word keys
-        $.string
-      )),
-      ':',
-      field('value', $._expression),
-    )),
+    record_entry: ($) =>
+      prec.dynamic(
+        3,
+        seq(
+          field(
+            "key",
+            choice(
+              prec.dynamic(1, $.identifier), // Prefer plain identifier for single-word keys
+              $.property_name, // Use property_name for multi-word keys
+              $.string,
+            ),
+          ),
+          ":",
+          field("value", $._expression),
+        ),
+      ),
   },
 });

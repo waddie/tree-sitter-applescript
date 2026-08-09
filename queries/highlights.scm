@@ -38,8 +38,8 @@
   "and"
   "or"
   "not"
-  "as"
-] @keyword
+  "as"]
+@keyword
 
 ; Control flow keywords
 [
@@ -50,91 +50,131 @@
   "exit"
   "return"
   "try"
-  "error"
-] @keyword.control
+  "error"]
+@keyword.control
 
 ; Boolean literals
-(boolean) @constant.builtin.boolean
+(boolean)
+@constant.builtin.boolean
 
 ; Special constants
-(missing_value) @constant.builtin
+(missing_value)
+@constant.builtin
 
 ; Current application (special constant)
-(current_application) @constant.builtin
+(current_application)
+@constant.builtin
 
 ; Numbers
-(integer) @constant.numeric.integer
-(real) @constant.numeric.float
+(integer)
+@constant.numeric.integer
+(real)
+@constant.numeric.float
 
 ; Strings
-(string) @string
+(string)
+@string
 
 ; Comments
-(comment) @comment
+(comment)
+@comment
 
 ; Identifiers
-(identifier) @variable
+(identifier)
+@variable
 
 ; Function/Handler definitions
 (simple_handler
-  name: (identifier) @function)
+  name:
+  (identifier)
+  @function)
 
 (positional_handler
-  name: (identifier) @function)
+  name:
+  (identifier)
+  @function)
 
 (labeled_handler
-  name: (identifier) @function)
+  name:
+  (identifier)
+  @function)
 
 ; Script object definitions (like classes)
 (script_statement
-  name: (identifier) @type)
+  name:
+  (identifier)
+  @type)
 
 ; Handler end names
 (simple_handler
-  end_name: (identifier) @function)
+  end_name:
+  (identifier)
+  @function)
 
 (positional_handler
-  end_name: (identifier) @function)
+  end_name:
+  (identifier)
+  @function)
 
 (labeled_handler
-  end_name: (identifier) @function)
+  end_name:
+  (identifier)
+  @function)
 
 ; Handler parameters
 (parameter_list
-  (identifier) @variable.parameter)
+  (identifier)
+  @variable.parameter)
 
 (direct_parameter
-  parameter: (identifier) @variable.parameter)
+  parameter:
+  (identifier)
+  @variable.parameter)
 
 (labeled_parameter
-  parameter: (identifier) @variable.parameter)
+  parameter:
+  (identifier)
+  @variable.parameter)
 
 ; Property names in property statements
 (property_statement
-  name: (identifier) @property)
+  name:
+  (identifier)
+  @property)
 
 ; Record keys
 (record_entry
-  key: (_) @property)
+  key:
+  (_)
+  @property)
 
 ; Application names
 (application_expression
-  name: (string) @string.special)
+  name:
+  (string)
+  @string.special)
 
 (application_expression
-  name: (identifier) @variable)
+  name:
+  (identifier)
+  @variable)
 
 ; Script references
 (script_reference
-  (string) @string.special)
+  (string)
+  @string.special)
 
 ; Type casts
 (type_cast
-  type: (identifier) @type)
+  type:
+  (identifier)
+  @type)
 
 ; Method calls (Objective-C bridge)
 (method_call
-  method: (method_call_label) @function.method)
+  method:
+  (method_call_label)
+  @function.method)
 
 ; Built-in multi-word commands
 [
@@ -144,8 +184,8 @@
   (write_text)
   (create_window)
   (create_tab)
-  (path_to_command)
-] @function.builtin
+  (path_to_command)]
+@function.builtin
 
 ; Multi-word property names (Terminal.app, System Events, etc.)
 [
@@ -165,8 +205,8 @@
   (every_window)
   (scroll_area)
   (radio_group)
-  (radio_button)
-] @variable.builtin
+  (radio_button)]
+@variable.builtin
 
 ; Operators
 [
@@ -186,8 +226,8 @@
   "^"
   "&"
   "div"
-  "mod"
-] @operator
+  "mod"]
+@operator
 
 ; Comparison operators (word-based)
 [
@@ -224,8 +264,8 @@
   "begins with"
   "begin with"
   "ends with"
-  "end with"
-] @operator
+  "end with"]
+@operator
 
 ; Delimiters
 [
@@ -233,23 +273,31 @@
   ")"
   "{"
   "}"
-  ","
-] @punctuation.delimiter
+  ","]
+@punctuation.delimiter
 
 ; Colon in records and labeled parameters
-":" @punctuation.delimiter
+":"
+@punctuation.delimiter
 
 ; Property access
-"'s" @punctuation.special
+"'s"
+@punctuation.special
 
 ; Application command highlighting
 (application_command
-  command: (identifier) @function.call)
+  command:
+  (identifier)
+  @function.call)
 
 ; Handler calls
 (handler_call
-  name: (identifier) @function.call)
+  name:
+  (identifier)
+  @function.call)
 
 ; Tell statement targets
 (tell_statement
-  target: (identifier) @variable.builtin)
+  target:
+  (identifier)
+  @variable.builtin)

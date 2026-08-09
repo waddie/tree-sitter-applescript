@@ -2,7 +2,7 @@
 // Copyright (c) 2025 Tom Waddington
 // See LICENSE file for full license text
 
-//! This crate provides AppleScript language support for the [tree-sitter] parsing library.
+//! This crate provides `AppleScript` language support for the [tree-sitter] parsing library.
 //!
 //! Typically, you will use the [`LANGUAGE`] constant to add this language to a
 //! tree-sitter [`Parser`], and then use the parser to parse some code:
