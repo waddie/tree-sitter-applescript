@@ -37,19 +37,15 @@ end tell
 
 (source_file
   (tell_statement
-    target: (expression
-      (application_expression
-        name: (string)))
+    target: (application_expression
+      name: (string))
     (tell_statement
-      target: (expression
-        (property_name
-          (front_document)))
+      target: (property_name
+        (front_document))
       (set_statement
-        target: (expression (identifier))
-        value: (expression
-          (property_name
-            (used_script_library_files)
-            )))))))
+        target: (identifier)
+        value: (property_name
+          (used_script_library_files))))))
 
 ================================================================================
 Set property by index
