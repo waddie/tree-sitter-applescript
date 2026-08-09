@@ -12,9 +12,10 @@ end greet
   (handler_definition
     (simple_handler
       name: (identifier)
-      (parameter_list (identifier))
+      (parameter_list
+        (identifier))
       (return_statement
-        value: (expression (string)))
+        value: (string))
       end_name: (identifier))))
 
 ================================================================================
@@ -32,8 +33,9 @@ end run
     (positional_handler
       name: (identifier)
       (set_statement
-        target: (expression (identifier))
-        value: (expression (number (integer))))
+        target: (identifier)
+        value: (number
+          (integer)))
       end_name: (identifier))))
 
 ================================================================================
@@ -51,7 +53,7 @@ end getValue
     (simple_handler
       name: (identifier)
       (return_statement
-        value: (expression (missing_value)))
+        value: (missing_value))
       end_name: (identifier))))
 
 ================================================================================
@@ -75,7 +77,7 @@ end run
       (repeat_statement
         (repeat_with_in
           variable: (identifier)
-          list: (expression (identifier))
+          list: (identifier)
           (application_command
             command: (identifier)
             (direct_parameter
@@ -102,10 +104,9 @@ end doJava
         label: (identifier)
         parameter: (identifier))
       (return_statement
-        value: (expression
-          (binary_expression
-            left: (expression (identifier))
-            right: (expression (identifier)))))
+        value: (binary_expression
+          left: (identifier)
+          right: (identifier)))
       end_name: (identifier))))
 
 ================================================================================
@@ -137,3 +138,4 @@ end doAction
         (direct_parameter
           parameter: (identifier)))
       end_name: (identifier))))
+

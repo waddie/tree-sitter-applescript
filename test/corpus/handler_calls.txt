@@ -19,23 +19,20 @@ set result to myHandler("x", "y", "z")
         (identifier)
         (identifier))
       (return_statement
-        value: (expression
-          (binary_expression
-            left: (expression
-              (binary_expression
-                left: (expression (identifier))
-                right: (expression (identifier))))
-            right: (expression (identifier)))))
+        value: (binary_expression
+          left: (binary_expression
+            left: (identifier)
+            right: (identifier))
+          right: (identifier)))
       end_name: (identifier)))
   (set_statement
-    target: (expression (identifier))
-    value: (expression
-      (handler_call
-        name: (identifier)
-        (argument_list
-          (expression (string))
-          (expression (string))
-          (expression (string)))))))
+    target: (identifier)
+    value: (handler_call
+      name: (identifier)
+      (argument_list
+        (string)
+        (string)
+        (string)))))
 
 ================================================================================
 Nested handler calls
@@ -57,34 +54,35 @@ set result to outer(inner(5))
   (handler_definition
     (simple_handler
       name: (identifier)
-      (parameter_list (identifier))
+      (parameter_list
+        (identifier))
       (return_statement
-        value: (expression
-          (binary_expression
-            left: (expression (identifier))
-            right: (expression (number (integer))))))
+        value: (binary_expression
+          left: (identifier)
+          right: (number
+            (integer))))
       end_name: (identifier)))
   (handler_definition
     (simple_handler
       name: (identifier)
-      (parameter_list (identifier))
+      (parameter_list
+        (identifier))
       (return_statement
-        value: (expression
-          (binary_expression
-            left: (expression (identifier))
-            right: (expression (number (integer))))))
+        value: (binary_expression
+          left: (identifier)
+          right: (number
+            (integer))))
       end_name: (identifier)))
   (set_statement
-    target: (expression (identifier))
-    value: (expression
-      (handler_call
-        name: (identifier)
-        (argument_list
-          (expression
-            (handler_call
-              name: (identifier)
-              (argument_list
-                (expression (number (integer)))))))))))
+    target: (identifier)
+    value: (handler_call
+      name: (identifier)
+      (argument_list
+        (handler_call
+          name: (identifier)
+          (argument_list
+            (number
+              (integer))))))))
 
 ================================================================================
 Property access handler call
@@ -105,14 +103,14 @@ end processText
   (handler_definition
     (simple_handler
       name: (identifier)
-      (parameter_list (identifier))
+      (parameter_list
+        (identifier))
       (return_statement
-        value: (expression
-          (handler_call
-            object: (expression (identifier))
-            name: (identifier)
-            (argument_list
-              (expression (identifier))))))
+        value: (handler_call
+          object: (identifier)
+          name: (identifier)
+          (argument_list
+            (identifier))))
       end_name: (identifier))))
 
 ================================================================================
@@ -137,31 +135,31 @@ set result to combine(x + 1, y * 2)
         (identifier)
         (identifier))
       (return_statement
-        value: (expression
-          (binary_expression
-            left: (expression (identifier))
-            right: (expression (identifier)))))
+        value: (binary_expression
+          left: (identifier)
+          right: (identifier)))
       end_name: (identifier)))
   (set_statement
-    target: (expression (identifier))
-    value: (expression (number (integer))))
+    target: (identifier)
+    value: (number
+      (integer)))
   (set_statement
-    target: (expression (identifier))
-    value: (expression (number (integer))))
+    target: (identifier)
+    value: (number
+      (integer)))
   (set_statement
-    target: (expression (identifier))
-    value: (expression
-      (handler_call
-        name: (identifier)
-        (argument_list
-          (expression
-            (binary_expression
-              left: (expression (identifier))
-              right: (expression (number (integer)))))
-          (expression
-            (binary_expression
-              left: (expression (identifier))
-              right: (expression (number (integer))))))))))
+    target: (identifier)
+    value: (handler_call
+      name: (identifier)
+      (argument_list
+        (binary_expression
+          left: (identifier)
+          right: (number
+            (integer)))
+        (binary_expression
+          left: (identifier)
+          right: (number
+            (integer)))))))
 
 ================================================================================
 Script object handler call
@@ -178,18 +176,17 @@ set cleaned to kl's split(kl's extractBetween(text, "(", ")"), ",")
     alias: (identifier)
     (string))
   (set_statement
-    target: (expression (identifier))
-    value: (expression
-      (handler_call
-        object: (expression (identifier))
-        name: (identifier)
-        (argument_list
-          (expression
-            (handler_call
-              object: (expression (identifier))
-              name: (identifier)
-              (argument_list
-                (expression (identifier))
-                (expression (string))
-                (expression (string)))))
-          (expression (string)))))))
+    target: (identifier)
+    value: (handler_call
+      object: (identifier)
+      name: (identifier)
+      (argument_list
+        (handler_call
+          object: (identifier)
+          name: (identifier)
+          (argument_list
+            (identifier)
+            (string)
+            (string)))
+        (string)))))
+

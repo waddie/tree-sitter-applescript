@@ -20,7 +20,7 @@
 
 ; Handler call arguments
 (argument_list
-  (expression) @parameter.inside)
+  (_) @parameter.inside)
 
 ; Comment text objects
 (comment) @comment.inside

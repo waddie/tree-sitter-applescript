@@ -8,8 +8,9 @@ set x to 5
 
 (source_file
   (set_statement
-    target: (expression (identifier))
-    value: (expression (number (integer)))))
+    target: (identifier)
+    value: (number
+      (integer))))
 
 ================================================================================
 String literal
@@ -21,8 +22,8 @@ set message to "Hello, World!"
 
 (source_file
   (set_statement
-    target: (expression (identifier))
-    value: (expression (string))))
+    target: (identifier)
+    value: (string)))
 
 ================================================================================
 Simple if statement
@@ -36,12 +37,12 @@ end if
 
 (source_file
   (if_statement
-    condition: (expression
-      (binary_expression
-        left: (expression (identifier))
-        right: (expression (number (integer)))))
+    condition: (binary_expression
+      left: (identifier)
+      right: (number
+        (integer)))
     (return_statement
-      value: (expression (boolean)))))
+      value: (boolean))))
 
 ================================================================================
 Repeat loop with times
@@ -56,13 +57,14 @@ end repeat
 (source_file
   (repeat_statement
     (repeat_times
-      count: (expression (number (integer)))
+      count: (number
+        (integer))
       (set_statement
-        target: (expression (identifier))
-        value: (expression
-          (binary_expression
-            left: (expression (identifier))
-            right: (expression (number (integer)))))))))
+        target: (identifier)
+        value: (binary_expression
+          left: (identifier)
+          right: (number
+            (integer)))))))
 
 ================================================================================
 Tell statement
@@ -76,11 +78,10 @@ end tell
 
 (source_file
   (tell_statement
-    target: (expression
-      (application_expression
-        name: (string)))
+    target: (application_expression
+      name: (string))
     (expression_statement
-      (expression (identifier)))))
+      (identifier))))
 
 ================================================================================
 List literal
@@ -92,12 +93,14 @@ set myList to {1, 2, 3}
 
 (source_file
   (set_statement
-    target: (expression (identifier))
-    value: (expression
-      (list
-        (expression (number (integer)))
-        (expression (number (integer)))
-        (expression (number (integer)))))))
+    target: (identifier)
+    value: (list
+      (number
+        (integer))
+      (number
+        (integer))
+      (number
+        (integer)))))
 
 ================================================================================
 Record literal
@@ -109,15 +112,15 @@ set myRecord to {name:"John", age:30}
 
 (source_file
   (set_statement
-    target: (expression (identifier))
-    value: (expression
-      (record
-        (record_entry
-          key: (identifier)
-          value: (expression (string)))
-        (record_entry
-          key: (identifier)
-          value: (expression (number (integer))))))))
+    target: (identifier)
+    value: (record
+      (record_entry
+        key: (identifier)
+        value: (string))
+      (record_entry
+        key: (identifier)
+        value: (number
+          (integer))))))
 
 ================================================================================
 Line comment
@@ -131,8 +134,9 @@ set x to 5
 (source_file
   (comment)
   (set_statement
-    target: (expression (identifier))
-    value: (expression (number (integer)))))
+    target: (identifier)
+    value: (number
+      (integer))))
 
 ================================================================================
 Block comment
@@ -147,8 +151,9 @@ set x to 5
 (source_file
   (comment)
   (set_statement
-    target: (expression (identifier))
-    value: (expression (number (integer)))))
+    target: (identifier)
+    value: (number
+      (integer))))
 
 ================================================================================
 Hash comment single line
@@ -162,8 +167,9 @@ set x to 5
 (source_file
   (comment)
   (set_statement
-    target: (expression (identifier))
-    value: (expression (number (integer)))))
+    target: (identifier)
+    value: (number
+      (integer))))
 
 ================================================================================
 Hash comment inline
@@ -175,8 +181,9 @@ set x to 5  # inline comment
 
 (source_file
   (set_statement
-    target: (expression (identifier))
-    value: (expression (number (integer))))
+    target: (identifier)
+    value: (number
+      (integer)))
   (comment))
 
 ================================================================================
@@ -190,7 +197,7 @@ property _bundle : missing value
 (source_file
   (property_statement
     name: (identifier)
-    value: (expression (missing_value))))
+    value: (missing_value)))
 
 ================================================================================
 missing value comparison
@@ -204,13 +211,13 @@ end if
 
 (source_file
   (if_statement
-    condition: (expression
-      (binary_expression
-        left: (expression (identifier))
-        right: (expression (missing_value))))
+    condition: (binary_expression
+      left: (identifier)
+      right: (missing_value))
     (set_statement
-      target: (expression (identifier))
-      value: (expression (number (integer))))))
+      target: (identifier)
+      value: (number
+        (integer)))))
 
 ================================================================================
 Line continuation with ¬ character
@@ -223,12 +230,14 @@ set myList to {1, ¬
 
 (source_file
   (set_statement
-    target: (expression (identifier))
-    value: (expression
-      (list
-        (expression (number (integer)))
-        (expression (number (integer)))
-        (expression (number (integer)))))))
+    target: (identifier)
+    value: (list
+      (number
+        (integer))
+      (number
+        (integer))
+      (number
+        (integer)))))
 
 ================================================================================
 Line continuation with ¬ in property record
@@ -245,41 +254,40 @@ property mods : {¬
 (source_file
   (property_statement
     name: (identifier)
-    value: (expression
-      (list
-        (expression
-          (record
-            (record_entry
-              key: (identifier)
-              value: (expression (string)))
-            (record_entry
-              key: (identifier)
-              value: (expression (string)))
-            (record_entry
-              key: (identifier)
-              value: (expression (number (integer))))))
-        (expression
-          (record
-            (record_entry
-              key: (identifier)
-              value: (expression (string)))
-            (record_entry
-              key: (identifier)
-              value: (expression (string)))
-            (record_entry
-              key: (identifier)
-              value: (expression (number (integer))))))
-        (expression
-          (record
-            (record_entry
-              key: (identifier)
-              value: (expression (string)))
-            (record_entry
-              key: (identifier)
-              value: (expression (string)))
-            (record_entry
-              key: (identifier)
-              value: (expression (number (integer))))))))))
+    value: (list
+      (record
+        (record_entry
+          key: (identifier)
+          value: (string))
+        (record_entry
+          key: (identifier)
+          value: (string))
+        (record_entry
+          key: (identifier)
+          value: (number
+            (integer))))
+      (record
+        (record_entry
+          key: (identifier)
+          value: (string))
+        (record_entry
+          key: (identifier)
+          value: (string))
+        (record_entry
+          key: (identifier)
+          value: (number
+            (integer))))
+      (record
+        (record_entry
+          key: (identifier)
+          value: (string))
+        (record_entry
+          key: (identifier)
+          value: (string))
+        (record_entry
+          key: (identifier)
+          value: (number
+            (integer)))))))
 
 ================================================================================
 Complex multi-line record with continuations
@@ -298,22 +306,22 @@ set config to {¬
 
 (source_file
   (set_statement
-    target: (expression (identifier))
-    value: (expression
-      (record
-        (record_entry
-          key: (identifier)
-          value: (expression (boolean)))
-        (record_entry
-          key: (identifier)
-          value: (expression (number (integer))))
-        (record_entry
-          key: (identifier)
-          value: (expression
-            (record
-              (record_entry
-                key: (identifier)
-                value: (expression (string)))
-              (record_entry
-                key: (identifier)
-                value: (expression (string))))))))))
+    target: (identifier)
+    value: (record
+      (record_entry
+        key: (identifier)
+        value: (boolean))
+      (record_entry
+        key: (identifier)
+        value: (number
+          (integer)))
+      (record_entry
+        key: (identifier)
+        value: (record
+          (record_entry
+            key: (identifier)
+            value: (string))
+          (record_entry
+            key: (identifier)
+            value: (string)))))))
+

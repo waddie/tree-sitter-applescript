@@ -12,19 +12,16 @@ end tell
 
 (source_file
   (tell_statement
-    target: (expression
-      (application_expression
-        name: (string)))
+    target: (application_expression
+      name: (string))
     (tell_statement
-      target: (expression
-        (property_name
-          (front_document)))
+      target: (property_name
+        (front_document))
       (set_statement
-        target: (expression (identifier))
-        value: (expression
-          (property_name
-            (identifier)
-            (identifier)))))))
+        target: (identifier)
+        value: (property_name
+          (identifier)
+          (identifier))))))
 
 ================================================================================
 Multi-word property script library files
@@ -65,19 +62,23 @@ set myList's item 2 to 99
 
 (source_file
   (set_statement
-    target: (expression (identifier))
-    value: (expression
-      (list
-        (expression (number (integer)))
-        (expression (number (integer)))
-        (expression (number (integer))))))
+    target: (identifier)
+    value: (list
+      (number
+        (integer))
+      (number
+        (integer))
+      (number
+        (integer))))
   (set_statement
-    target: (expression
-      (element_access
-        object: (expression (identifier))
-        element: (property_name (identifier))
-        index: (number (integer))))
-    value: (expression (number (integer)))))
+    target: (element_access
+      object: (identifier)
+      element: (property_name
+        (identifier))
+      index: (number
+        (integer)))
+    value: (number
+      (integer))))
 
 ================================================================================
 Property access with possessive and index
@@ -90,31 +91,36 @@ set data's item 3 to data's item 1 + data's item 2
 
 (source_file
   (set_statement
-    target: (expression (identifier))
-    value: (expression
-      (list
-        (expression (number (integer)))
-        (expression (number (integer)))
-        (expression (number (integer)))
-        (expression (number (integer))))))
+    target: (identifier)
+    value: (list
+      (number
+        (integer))
+      (number
+        (integer))
+      (number
+        (integer))
+      (number
+        (integer))))
   (set_statement
-    target: (expression
-      (element_access
-        object: (expression (identifier))
-        element: (property_name (identifier))
-        index: (number (integer))))
-    value: (expression
-      (binary_expression
-        left: (expression
-          (element_access
-            object: (expression (identifier))
-            element: (property_name (identifier))
-            index: (number (integer))))
-        right: (expression
-          (element_access
-            object: (expression (identifier))
-            element: (property_name (identifier))
-            index: (number (integer))))))))
+    target: (element_access
+      object: (identifier)
+      element: (property_name
+        (identifier))
+      index: (number
+        (integer)))
+    value: (binary_expression
+      left: (element_access
+        object: (identifier)
+        element: (property_name
+          (identifier))
+        index: (number
+          (integer)))
+      right: (element_access
+        object: (identifier)
+        element: (property_name
+          (identifier))
+        index: (number
+          (integer))))))
 
 ================================================================================
 Quoted form of path
@@ -127,19 +133,17 @@ set cmd to "ls " & quoted form of thePath
 
 (source_file
   (set_statement
-    target: (expression (identifier))
-    value: (expression (string)))
+    target: (identifier)
+    value: (string))
   (set_statement
-    target: (expression (identifier))
-    value: (expression
-      (binary_expression
-        left: (expression (string))
-        right: (expression
-          (element_access
-            element: (property_name
-              (identifier)
-              (identifier))
-            object: (expression (identifier))))))))
+    target: (identifier)
+    value: (binary_expression
+      left: (string)
+      right: (element_access
+        element: (property_name
+          (identifier)
+          (identifier))
+        object: (identifier)))))
 
 ================================================================================
 Multi-word property line endings
@@ -153,16 +157,14 @@ end tell
 
 (source_file
   (tell_statement
-    target: (expression
-      (application_expression
-        name: (string)))
+    target: (application_expression
+      name: (string))
     (set_statement
-      target: (expression (identifier))
-      value: (expression
-        (element_access
-          element: (property_name
-            (identifier)
-            (identifier))
-          object: (expression
-            (property_name
-              (front_document))))))))
+      target: (identifier)
+      value: (element_access
+        element: (property_name
+          (identifier)
+          (identifier))
+        object: (property_name
+          (front_document))))))
+

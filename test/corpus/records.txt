@@ -8,15 +8,15 @@ set props to {name:"Test", value:42}
 
 (source_file
   (set_statement
-    target: (expression (identifier))
-    value: (expression
-      (record
-        (record_entry
-          key: (identifier)
-          value: (expression (string)))
-        (record_entry
-          key: (identifier)
-          value: (expression (number (integer))))))))
+    target: (identifier)
+    value: (record
+      (record_entry
+        key: (identifier)
+        value: (string))
+      (record_entry
+        key: (identifier)
+        value: (number
+          (integer))))))
 
 ================================================================================
 Record with mixed types
@@ -28,18 +28,18 @@ set data to {title:"Hello", count:5, active:true}
 
 (source_file
   (set_statement
-    target: (expression (identifier))
-    value: (expression
-      (record
-        (record_entry
-          key: (identifier)
-          value: (expression (string)))
-        (record_entry
-          key: (identifier)
-          value: (expression (number (integer))))
-        (record_entry
-          key: (identifier)
-          value: (expression (boolean)))))))
+    target: (identifier)
+    value: (record
+      (record_entry
+        key: (identifier)
+        value: (string))
+      (record_entry
+        key: (identifier)
+        value: (number
+          (integer)))
+      (record_entry
+        key: (identifier)
+        value: (boolean)))))
 
 ================================================================================
 Make with properties record
@@ -53,20 +53,19 @@ end tell
 
 (source_file
   (tell_statement
-    target: (expression
-      (application_expression
-        name: (string)))
+    target: (application_expression
+      name: (string))
     (application_command
       command: (identifier)
       (direct_parameter
         parameter: (identifier))
       (with_clause
-        option: (property_name (identifier))
-        value: (expression
-          (record
-            (record_entry
-              key: (identifier)
-              value: (expression (string)))))))))
+        option: (property_name
+          (identifier))
+        value: (record
+          (record_entry
+            key: (identifier)
+            value: (string)))))))
 
 ================================================================================
 Record with multi-word keys
@@ -78,19 +77,18 @@ set info to {source text:"code", line endings:"Unix"}
 
 (source_file
   (set_statement
-    target: (expression (identifier))
-    value: (expression
-      (record
-        (record_entry
-          key: (property_name
-            (identifier)
-            (identifier))
-          value: (expression (string)))
-        (record_entry
-          key: (property_name
-            (identifier)
-            (identifier))
-          value: (expression (string)))))))
+    target: (identifier)
+    value: (record
+      (record_entry
+        key: (property_name
+          (identifier)
+          (identifier))
+        value: (string))
+      (record_entry
+        key: (property_name
+          (identifier)
+          (identifier))
+        value: (string)))))
 
 ================================================================================
 Nested records
@@ -102,23 +100,22 @@ set config to {user:{name:"Alice", age:30}, settings:{theme:"dark"}}
 
 (source_file
   (set_statement
-    target: (expression (identifier))
-    value: (expression
-      (record
-        (record_entry
-          key: (identifier)
-          value: (expression
-            (record
-              (record_entry
-                key: (identifier)
-                value: (expression (string)))
-              (record_entry
-                key: (identifier)
-                value: (expression (number (integer)))))))
-        (record_entry
-          key: (identifier)
-          value: (expression
-            (record
-              (record_entry
-                key: (identifier)
-                value: (expression (string))))))))))
+    target: (identifier)
+    value: (record
+      (record_entry
+        key: (identifier)
+        value: (record
+          (record_entry
+            key: (identifier)
+            value: (string))
+          (record_entry
+            key: (identifier)
+            value: (number
+              (integer)))))
+      (record_entry
+        key: (identifier)
+        value: (record
+          (record_entry
+            key: (identifier)
+            value: (string)))))))
+

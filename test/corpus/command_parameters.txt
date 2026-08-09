@@ -10,15 +10,15 @@ end tell
 
 (source_file
   (tell_statement
-    target: (expression
-      (application_expression
-        name: (string)))
+    target: (application_expression
+      name: (string))
     (application_command
       command: (identifier)
       (direct_parameter
         parameter: (every_document))
       (with_clause
-        option: (property_name (identifier))))))
+        option: (property_name
+          (identifier))))))
 
 ================================================================================
 Close command without saving parameter
@@ -32,15 +32,15 @@ end tell
 
 (source_file
   (tell_statement
-    target: (expression
-      (application_expression
-        name: (string)))
+    target: (application_expression
+      name: (string))
     (application_command
       command: (identifier)
       (direct_parameter
         parameter: (every_document))
       (without_clause
-        option: (property_name (identifier))))))
+        option: (property_name
+          (identifier))))))
 
 ================================================================================
 Save with multiple labeled parameters
@@ -56,13 +56,11 @@ end tell
 
 (source_file
   (tell_statement
-    target: (expression
-      (application_expression
-        name: (string)))
+    target: (application_expression
+      name: (string))
     (tell_statement
-      target: (expression
-        (property_name
-          (front_document)))
+      target: (property_name
+        (front_document))
       (application_command
         command: (identifier)
         (labeled_parameter
@@ -90,17 +88,17 @@ end tell
 
 (source_file
   (tell_statement
-    target: (expression
-      (application_expression
-        name: (string)))
+    target: (application_expression
+      name: (string))
     (application_command
       command: (identifier)
       (labeled_parameter
         label: (identifier)
-        parameter: (expression
-          (list
-            (expression (number (integer)))
-            (expression (number (integer)))))))))
+        parameter: (list
+          (number
+            (integer))
+          (number
+            (integer)))))))
 
 ================================================================================
 Choose file with prompt
@@ -112,15 +110,15 @@ set theFile to choose file with prompt "Select a file"
 
 (source_file
   (set_statement
-    target: (expression (identifier))
-    value: (expression
-      (application_command
-        command: (identifier)
-        (direct_parameter
-          parameter: (identifier))
-        (with_clause
-          option: (property_name (identifier))
-          value: (expression (string)))))))
+    target: (identifier)
+    value: (application_command
+      command: (identifier)
+      (direct_parameter
+        parameter: (identifier))
+      (with_clause
+        option: (property_name
+          (identifier))
+        value: (string)))))
 
 ================================================================================
 Choose file name with default name
@@ -132,21 +130,21 @@ set thePath to choose file name with prompt "Enter name" default name "Untitled.
 
 (source_file
   (set_statement
-    target: (expression (identifier))
-    value: (expression
-      (application_command
-        command: (identifier)
-        (direct_parameter
-          parameter: (identifier))
-        (with_clause
-          option: (property_name (identifier))
-          value: (expression (string)))
-        (labeled_parameter
-          label: (identifier)
-          parameter: (identifier))
-        (labeled_parameter
-          label: (identifier)
-          parameter: (expression (string)))))))
+    target: (identifier)
+    value: (application_command
+      command: (identifier)
+      (direct_parameter
+        parameter: (identifier))
+      (with_clause
+        option: (property_name
+          (identifier))
+        value: (string))
+      (labeled_parameter
+        label: (identifier)
+        parameter: (identifier))
+      (labeled_parameter
+        label: (identifier)
+        parameter: (string)))))
 
 ================================================================================
 Save as with line endings
@@ -162,13 +160,11 @@ end tell
 
 (source_file
   (tell_statement
-    target: (expression
-      (application_expression
-        name: (string)))
+    target: (application_expression
+      name: (string))
     (tell_statement
-      target: (expression
-        (property_name
-          (front_document)))
+      target: (property_name
+        (front_document))
       (application_command
         command: (identifier)
         (labeled_parameter
@@ -193,15 +189,14 @@ end tell
 
 (source_file
   (tell_statement
-    target: (expression
-      (application_expression
-        name: (string)))
+    target: (application_expression
+      name: (string))
     (application_command
       command: (identifier)
       (direct_parameter
         parameter: (identifier))
       (direct_parameter
-        parameter: (expression (string))))))
+        parameter: (string)))))
 
 ================================================================================
 Keystroke with using modifiers
@@ -215,17 +210,15 @@ end tell
 
 (source_file
   (tell_statement
-    target: (expression
-      (application_expression
-        name: (string)))
+    target: (application_expression
+      name: (string))
     (application_command
       command: (identifier)
       (direct_parameter
         parameter: (string))
       (using_clause
-        modifiers: (expression
-          (list
-            (expression
-              (property_name
-                (identifier)
-                (identifier)))))))))
+        modifiers: (list
+          (property_name
+            (identifier)
+            (identifier)))))))
+

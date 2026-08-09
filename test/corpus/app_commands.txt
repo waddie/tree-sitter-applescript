@@ -24,14 +24,13 @@ set AppleScript's text item delimiters to " "
 
 (source_file
   (set_statement
-    target: (expression
-      (property_access
-        object: (expression (identifier))
-        property: (property_name
-          (identifier)
-          (identifier)
-          (identifier))))
-    value: (expression (string))))
+    target: (property_access
+      object: (identifier)
+      property: (property_name
+        (identifier)
+        (identifier)
+        (identifier)))
+    value: (string)))
 
 ================================================================================
 Multi-word element access
@@ -43,13 +42,12 @@ set x to POSIX path of aFile
 
 (source_file
   (set_statement
-    target: (expression (identifier))
-    value: (expression
-      (element_access
-        element: (property_name
-          (identifier)
-          (identifier))
-        object: (expression (identifier))))))
+    target: (identifier)
+    value: (element_access
+      element: (property_name
+        (identifier)
+        (identifier))
+      object: (identifier))))
 
 ================================================================================
 Application command with direct parameter
@@ -75,13 +73,12 @@ set bundleId to (system attribute "alfred_workflow_bundleid")
 
 (source_file
   (set_statement
-    target: (expression (identifier))
-    value: (expression
-      (parenthesized_expression
-        (application_command
-          command: (system_attribute)
-          (direct_parameter
-            parameter: (string)))))))
+    target: (identifier)
+    value: (parenthesized_expression
+      (application_command
+        command: (system_attribute)
+        (direct_parameter
+          parameter: (string))))))
 
 ================================================================================
 do shell script command
@@ -111,12 +108,11 @@ end tell
 
 (source_file
   (tell_statement
-    target: (expression
-      (application_expression
-        name: (string)))
+    target: (application_expression
+      name: (string))
     (tell_statement
-      target: (expression
-        (property_name (front_document)))
+      target: (property_name
+        (front_document))
       (application_command
         command: (do_javascript)
         (direct_parameter
@@ -132,13 +128,12 @@ set homePath to path to home folder
 
 (source_file
   (set_statement
-    target: (expression (identifier))
-    value: (expression
-      (path_to_expression
-        (path_to_command)
-        (property_name
-          (identifier)
-          (identifier))))))
+    target: (identifier)
+    value: (path_to_expression
+      (path_to_command)
+      (property_name
+        (identifier)
+        (identifier)))))
 
 ================================================================================
 path to with POSIX path of
@@ -150,21 +145,19 @@ set _home to POSIX path of (path to home folder as alias)
 
 (source_file
   (set_statement
-    target: (expression (identifier))
-    value: (expression
-      (element_access
-        element: (property_name (identifier) (identifier))
-        object: (expression
-          (parenthesized_expression
-            (expression
-              (type_cast
-                value: (expression
-                  (path_to_expression
-                    (path_to_command)
-                    (property_name
-                      (identifier)
-                      (identifier))))
-                type: (identifier)))))))))
+    target: (identifier)
+    value: (element_access
+      element: (property_name
+        (identifier)
+        (identifier))
+      object: (parenthesized_expression
+        (type_cast
+          value: (path_to_expression
+            (path_to_command)
+            (property_name
+              (identifier)
+              (identifier)))
+          type: (identifier))))))
 
 ================================================================================
 Multi-word property in 'of' expression
@@ -178,13 +171,13 @@ end tell
 
 (source_file
   (tell_statement
-    target: (expression
-      (element_access
-        element: (property_name (current_session))
-        object: (expression
-          (property_name (current_window)))))
+    target: (element_access
+      element: (property_name
+        (current_session))
+      object: (property_name
+        (current_window)))
     (expression_statement
-      (expression (identifier)))))
+      (identifier))))
 
 ================================================================================
 Nested multi-word 'of' expressions
@@ -199,16 +192,16 @@ end tell
 
 (source_file
   (set_statement
-    target: (expression (identifier))
-    value: (expression
-      (element_access
-        element: (property_name (current_tab))
-        object: (expression
-          (property_name (first_window))))))
+    target: (identifier)
+    value: (element_access
+      element: (property_name
+        (current_tab))
+      object: (property_name
+        (first_window))))
   (tell_statement
-    target: (expression (identifier))
+    target: (identifier)
     (expression_statement
-      (expression (identifier)))))
+      (identifier))))
 
 ================================================================================
 Multi-word property - System Events UI scripting
@@ -222,22 +215,24 @@ end tell
 
 (source_file
   (tell_statement
-    target: (expression
-      (application_expression
-        name: (string)))
+    target: (application_expression
+      name: (string))
     (set_statement
-      target: (expression (identifier))
-      value: (expression
-        (element_access
-          element: (property_name (first_button))
-          object: (expression
-            (element_access
-              element: (property_name (scroll_area))
-              index: (number (integer))
-              object: (expression
-                (element_access
-                  element: (property_name (identifier))
-                  index: (number (integer)))))))))))
+      target: (identifier)
+      value: (element_access
+        element: (property_name
+          (first_button))
+        object: (element_access
+          element: (property_name
+            (scroll_area))
+          index: (number
+            (integer))
+          object: (element_access
+            element: (property_name
+              (identifier))
+            index: (number
+              (integer))))))))
+
 ================================================================================
 Multi-word property - front document
 ================================================================================
@@ -250,16 +245,16 @@ end tell
 
 (source_file
   (tell_statement
-    target: (expression
-      (application_expression
-        name: (string)))
+    target: (application_expression
+      name: (string))
     (set_statement
-      target: (expression (identifier))
-      value: (expression
-        (element_access
-          element: (property_name (identifier))
-          object: (expression
-            (property_name (front_document))))))))
+      target: (identifier)
+      value: (element_access
+        element: (property_name
+          (identifier))
+        object: (property_name
+          (front_document))))))
+
 ================================================================================
 Multi-word property - every item
 ================================================================================
@@ -270,11 +265,11 @@ set oldFiles to every item of myFolder
 
 (source_file
   (set_statement
-    target: (expression (identifier))
-    value: (expression
-      (element_access
-        element: (property_name (every_item))
-        object: (expression (identifier))))))
+    target: (identifier)
+    value: (element_access
+      element: (property_name
+        (every_item))
+      object: (identifier))))
 
 ================================================================================
 Multi-word property - selected tab
@@ -288,19 +283,18 @@ end tell
 
 (source_file
   (tell_statement
-    target: (expression
-      (application_expression
-        name: (string)))
+    target: (application_expression
+      name: (string))
     (set_statement
-      target: (expression (identifier))
-      value: (expression
-        (element_access
-          element: (property_name (identifier))
-          object: (expression
-            (element_access
-              element: (property_name (selected_tab))
-              object: (expression
-                (property_name (front_window))))))))))
+      target: (identifier)
+      value: (element_access
+        element: (property_name
+          (identifier))
+        object: (element_access
+          element: (property_name
+            (selected_tab))
+          object: (property_name
+            (front_window)))))))
 
 ================================================================================
 Multi-word command
@@ -314,15 +308,15 @@ end tell
 
 (source_file
   (tell_statement
-    target: (expression
-      (application_expression
-        name: (string)))
+    target: (application_expression
+      name: (string))
     (application_command
       command: (write_text)
       (direct_parameter
         parameter: (string))
       (with_clause
-        option: (property_name (identifier))))))
+        option: (property_name
+          (identifier))))))
 
 ================================================================================
 Multi-word command without parameters
@@ -336,9 +330,8 @@ end tell
 
 (source_file
   (tell_statement
-    target: (expression
-      (application_expression
-        name: (string)))
+    target: (application_expression
+      name: (string))
     (application_command
       command: (create_window))))
 
@@ -354,20 +347,20 @@ end tell
 
 (source_file
   (tell_statement
-    target: (expression
-      (application_expression
-        name: (string)))
+    target: (application_expression
+      name: (string))
     (application_command
       command: (identifier)
       (direct_parameter
         parameter: (string))
       (using_clause
-        modifiers: (expression
-          (list
-            (expression
-              (property_name (identifier) (identifier)))
-            (expression
-              (property_name (identifier) (identifier)))))))))
+        modifiers: (list
+          (property_name
+            (identifier)
+            (identifier))
+          (property_name
+            (identifier)
+            (identifier)))))))
 
 ================================================================================
 Using clause with single modifier
@@ -383,4 +376,7 @@ keystroke "v" using command down
     (direct_parameter
       parameter: (string))
     (using_clause
-      modifiers: (property_name (identifier) (identifier)))))
+      modifiers: (property_name
+        (identifier)
+        (identifier)))))
+

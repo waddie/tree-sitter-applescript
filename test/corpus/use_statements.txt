@@ -7,7 +7,8 @@ use AppleScript version "2.4"
 --------------------------------------------------------------------------------
 
 (source_file
-  (use_statement (string)))
+  (use_statement
+    (string)))
 
 ================================================================================
 use scripting additions statement
@@ -58,9 +59,13 @@ set x to 5
 --------------------------------------------------------------------------------
 
 (source_file
-  (use_statement (string))
+  (use_statement
+    (string))
   (use_statement)
-  (use_statement (string))
+  (use_statement
+    (string))
   (set_statement
-    target: (expression (identifier))
-    value: (expression (number (integer)))))
+    target: (identifier)
+    value: (number
+      (integer))))
+

@@ -12,16 +12,14 @@ end tell
 
 (source_file
   (tell_statement
-    target: (expression
-      (application_expression
-        name: (string)))
+    target: (application_expression
+      name: (string))
     (tell_statement
-      target: (expression
-        (property_name
-          (front_document)))
+      target: (property_name
+        (front_document))
       (set_statement
-        target: (expression (identifier))
-        value: (expression (identifier))))))
+        target: (identifier)
+        value: (identifier)))))
 
 ================================================================================
 Nested tell with object reference
@@ -37,22 +35,25 @@ end tell
 
 (source_file
   (tell_statement
-    target: (expression
-      (application_expression
-        name: (string)))
+    target: (application_expression
+      name: (string))
     (tell_statement
-      target: (expression
-        (element_access
-          element: (property_name (identifier))
-          index: (number (integer))))
+      target: (element_access
+        element: (property_name
+          (identifier))
+        index: (number
+          (integer)))
       (set_statement
-        target: (expression (identifier))
-        value: (expression
-          (list
-            (expression (number (integer)))
-            (expression (number (integer)))
-            (expression (number (integer)))
-            (expression (number (integer)))))))))
+        target: (identifier)
+        value: (list
+          (number
+            (integer))
+          (number
+            (integer))
+          (number
+            (integer))
+          (number
+            (integer)))))))
 
 ================================================================================
 Tell application with variable
@@ -67,14 +68,13 @@ end tell
 
 (source_file
   (set_statement
-    target: (expression (identifier))
-    value: (expression (string)))
+    target: (identifier)
+    value: (string))
   (tell_statement
-    target: (expression
-      (application_expression
-        name: (identifier)))
+    target: (application_expression
+      name: (identifier))
     (expression_statement
-      (expression (identifier)))))
+      (identifier))))
 
 ================================================================================
 Nested tell with process reference
@@ -90,14 +90,14 @@ end tell
 
 (source_file
   (tell_statement
-    target: (expression
-      (application_expression
-        name: (string)))
+    target: (application_expression
+      name: (string))
     (tell_statement
-      target: (expression
-        (element_access
-          object: (expression (string))
-          element: (property_name (identifier))))
+      target: (element_access
+        object: (string)
+        element: (property_name
+          (identifier)))
       (set_statement
-        target: (expression (identifier))
-        value: (expression (boolean))))))
+        target: (identifier)
+        value: (boolean)))))
+

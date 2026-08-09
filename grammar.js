@@ -29,24 +29,24 @@ module.exports = grammar({
     [$.list, $.record],
 
     // Parameter and expression ambiguities
-    [$.direct_parameter, $.labeled_parameter, $.application_command, $.property_name, $.expression, $._identifier_or_keyword_token],
-    [$.direct_parameter, $.labeled_parameter, $.application_command, $.property_name, $.expression],
-    [$.parameter_list, $.property_name, $.expression],
+    [$.direct_parameter, $.labeled_parameter, $.application_command, $.property_name, $._expression, $._identifier_or_keyword_token],
+    [$.direct_parameter, $.labeled_parameter, $.application_command, $.property_name, $._expression],
+    [$.parameter_list, $.property_name, $._expression],
 
     // Handler call ambiguities (only for contexts with parentheses)
     [$.argument_list, $.parenthesized_expression],
 
     // With/using clause ambiguities (optional value)
     [$.with_clause],
-    [$.using_clause, $.expression],
+    [$.using_clause, $._expression],
 
     // Element vs property access (both use 's syntax)
     [$.element_access, $.property_access],
 
     // Property name vs expression
-    [$.property_name, $.expression],
+    [$.property_name, $._expression],
     [$.property_name],
-    [$.property_name, $._identifier_or_keyword_token, $.expression],
+    [$.property_name, $._identifier_or_keyword_token, $._expression],
     [$.property_name, $._identifier_or_keyword_token],
 
     // Property names containing keywords
@@ -56,7 +56,7 @@ module.exports = grammar({
     [$.property_name, $.record_entry],
 
     // Error handling
-    [$.on_error_clause, $.property_name, $.expression],
+    [$.on_error_clause, $.property_name, $._expression],
 
     // If statement
     [$.if_statement],
@@ -100,27 +100,27 @@ module.exports = grammar({
     tell_statement: $ => prec.right(choice(
       seq(
         'tell',
-        field('target', $.expression),
+        field('target', $._expression),
         'to',
         field('statement', $._statement),
       ),
       seq(
         'tell',
-        field('target', $.expression),
+        field('target', $._expression),
         repeat1($._statement),
         'end',
         optional('tell'),
       ),
       seq(
         'tell',
-        field('target', $.expression),
+        field('target', $._expression),
       ),
     )),
 
     // If Statement
     if_statement: $ => seq(
       'if',
-      field('condition', $.expression),
+      field('condition', $._expression),
       'then',
       choice(
         $._statement,
@@ -137,7 +137,7 @@ module.exports = grammar({
     else_if_clause: $ => seq(
       'else',
       'if',
-      field('condition', $.expression),
+      field('condition', $._expression),
       'then',
       repeat1($._statement),
     ),
@@ -166,7 +166,7 @@ module.exports = grammar({
 
     repeat_times: $ => prec.right(seq(
       'repeat',
-      field('count', $.expression),
+      field('count', $._expression),
       optional('times'),
       repeat1($._statement),
       'end',
@@ -176,7 +176,7 @@ module.exports = grammar({
     repeat_until: $ => prec.right(seq(
       'repeat',
       'until',
-      field('condition', $.expression),
+      field('condition', $._expression),
       repeat1($._statement),
       'end',
       optional('repeat'),
@@ -185,7 +185,7 @@ module.exports = grammar({
     repeat_while: $ => prec.right(seq(
       'repeat',
       'while',
-      field('condition', $.expression),
+      field('condition', $._expression),
       repeat1($._statement),
       'end',
       optional('repeat'),
@@ -196,10 +196,10 @@ module.exports = grammar({
       'with',
       field('variable', $.identifier),
       'from',
-      field('start', $.expression),
+      field('start', $._expression),
       'to',
-      field('end', $.expression),
-      optional(seq('by', field('step', $.expression))),
+      field('end', $._expression),
+      optional(seq('by', field('step', $._expression))),
       repeat1($._statement),
       'end',
       optional('repeat'),
@@ -210,7 +210,7 @@ module.exports = grammar({
       'with',
       field('variable', $.identifier),
       'in',
-      field('list', $.expression),
+      field('list', $._expression),
       repeat1($._statement),
       'end',
       optional('repeat'),
@@ -239,15 +239,15 @@ module.exports = grammar({
     // Set Statement
     set_statement: $ => seq(
       choice('set', 'copy'),
-      field('target', $.expression),
+      field('target', $._expression),
       'to',
-      field('value', $.expression),
+      field('value', $._expression),
     ),
 
     // Return Statement
     return_statement: $ => prec.right(seq(
       'return',
-      optional(field('value', $.expression)),
+      optional(field('value', $._expression)),
     )),
 
     // Exit Statement
@@ -260,16 +260,16 @@ module.exports = grammar({
     error_statement: $ => prec.right(seq(
       'error',
       optional(choice(
-        seq(field('message', $.expression), repeat($.error_clause)),
+        seq(field('message', $._expression), repeat($.error_clause)),
         repeat1($.error_clause),
       )),
     )),
 
     error_clause: $ => choice(
-      seq('number', field('number', $.expression)),
-      seq('from', field('from', $.expression)),
-      seq('partial', 'result', field('partial', $.expression)),
-      seq('to', field('to', $.expression)),
+      seq('number', field('number', $._expression)),
+      seq('from', field('from', $._expression)),
+      seq('partial', 'result', field('partial', $._expression)),
+      seq('to', field('to', $._expression)),
     ),
 
     // Considering/Ignoring Statements
@@ -309,7 +309,7 @@ module.exports = grammar({
       'with',
       'timeout',
       optional('of'),
-      field('duration', $.expression),
+      field('duration', $._expression),
       optional('seconds'),
       repeat1($._statement),
       'end',
@@ -320,7 +320,7 @@ module.exports = grammar({
     transaction_statement: $ => seq(
       'with',
       'transaction',
-      optional(seq(optional('of'), field('session', $.expression))),
+      optional(seq(optional('of'), field('session', $._expression))),
       repeat1($._statement),
       'end',
       optional('transaction'),
@@ -364,7 +364,7 @@ module.exports = grammar({
       'property',
       field('name', $.identifier),
       ':',
-      field('value', $.expression),
+      field('value', $._expression),
     ),
 
     // Handler Definition
@@ -428,18 +428,18 @@ module.exports = grammar({
     labeled_parameter: $ => prec(2, choice(
       seq(
         field('label', $.identifier),
-        field('parameter', choice($.identifier, $.expression)),
+        field('parameter', choice($.identifier, $._expression)),
       ),
       seq(
         field('label', $.identifier),
         ':',
-        field('parameter', choice($.identifier, $.expression)),
+        field('parameter', choice($.identifier, $._expression)),
       ),
       // Objective-C style: handler_label appears as identifier in parse tree
       seq(
         field('label', alias($.handler_label, $.identifier)),
         ':',
-        field('parameter', choice($.identifier, $.expression)),
+        field('parameter', choice($.identifier, $._expression)),
       ),
     )),
 
@@ -511,7 +511,7 @@ module.exports = grammar({
           $.create_window,
           $.create_tab,
         )),
-        repeat(choice($.direct_parameter, $.labeled_parameter, $.expression)),
+        repeat(choice($.direct_parameter, $.labeled_parameter, $._expression)),
         optional(choice($.with_clause, $.without_clause, $.using_clause)),
       )),
       // A bare identifier needs at least one argument, or it is just an
@@ -521,7 +521,7 @@ module.exports = grammar({
           $.identifier,
           alias(seq($.identifier, repeat1($.identifier)), $.property_name),
         )),
-        repeat1(choice($.direct_parameter, $.labeled_parameter, $.expression)),
+        repeat1(choice($.direct_parameter, $.labeled_parameter, $._expression)),
         optional(choice($.with_clause, $.without_clause, $.using_clause)),
       )),
       // Multi-word command without arguments (lower precedence).
@@ -534,7 +534,7 @@ module.exports = grammar({
     with_clause: $ => seq(
       'with',
       field('option', $.property_name),
-      optional(field('value', $.expression)),
+      optional(field('value', $._expression)),
     ),
 
     without_clause: $ => seq(
@@ -546,7 +546,7 @@ module.exports = grammar({
       'using',
       field('modifiers', choice(
         prec.dynamic(1, $.property_name),  // Prefer multi-word like "command down"
-        $.expression,
+        $._expression,
       )),
     ),
 
@@ -593,15 +593,15 @@ module.exports = grammar({
     ),
 
     // Expression Statement
-    expression_statement: $ => $.expression,
+    expression_statement: $ => $._expression,
 
     // Objective-C Method Call (AppleScriptObjC)
     method_call: $ => prec.right(16, seq(
-      field('object', $.expression),
+      field('object', $._expression),
       '\'s',
       field('method', $.method_call_label),
       ':',
-      field('argument', $.expression),
+      field('argument', $._expression),
       // TODO: Support multiple labeled parameters
     )),
 
@@ -610,12 +610,12 @@ module.exports = grammar({
       $.path_to_command,
       choice(
         prec.dynamic(1, $.property_name),  // Prefer multi-word properties
-        $.expression,                       // Fallback to any expression
+        $._expression,                       // Fallback to any expression
       ),
     )),
 
     // Expressions
-    expression: $ => choice(
+    _expression: $ => choice(
       $.binary_expression,
       $.unary_expression,
       $.type_cast,  // Type cast with 'as' keyword
@@ -666,30 +666,30 @@ module.exports = grammar({
 
       return choice(...table.map(([fn, precedence, operator]) =>
         fn(precedence, seq(
-          field('left', $.expression),
+          field('left', $._expression),
           field('operator', operator),
-          field('right', $.expression),
+          field('right', $._expression),
         ))
       ));
     },
 
     // Type cast expression (e.g., "x as text", "(path to home) as alias")
     type_cast: $ => prec.left(4, seq(
-      field('value', $.expression),
+      field('value', $._expression),
       'as',
       field('type', $.identifier),
     )),
 
     unary_expression: $ => choice(
-      prec(13, seq('-', field('operand', $.expression))),
-      prec(13, seq('+', field('operand', $.expression))),
-      prec(8, seq('not', field('operand', $.expression))),
+      prec(13, seq('-', field('operand', $._expression))),
+      prec(13, seq('+', field('operand', $._expression))),
+      prec(8, seq('not', field('operand', $._expression))),
     ),
 
     parenthesized_expression: $ => seq(
       '(',
       choice(
-        $.expression,
+        $._expression,
         $.application_command,  // Allow commands in parentheses (e.g., for command results)
       ),
       ')',
@@ -701,7 +701,7 @@ module.exports = grammar({
     )),
 
     property_access: $ => prec.left(15, seq(
-      field('object', $.expression),
+      field('object', $._expression),
       '\'s',
       field('property', $.property_name),
     )),
@@ -709,7 +709,7 @@ module.exports = grammar({
     element_access: $ => prec.left(15, choice(
       // Possessive form: object's element [index]
       seq(
-        field('object', $.expression),
+        field('object', $._expression),
         '\'s',
         field('element', $.property_name),
         optional(field('index', $.number)),
@@ -718,8 +718,8 @@ module.exports = grammar({
       seq(
         field('element', $.property_name),
         choice(
-          seq(field('index', $.number), 'of', field('object', $.expression)),
-          seq('of', field('object', $.expression)),
+          seq(field('index', $.number), 'of', field('object', $._expression)),
+          seq('of', field('object', $._expression)),
           field('index', $.number),  // Allow implicit object (e.g., "window 1")
         ),
       ),
@@ -728,7 +728,7 @@ module.exports = grammar({
     handler_call: $ => prec.dynamic(5, choice(
       // With object: obj's handler(args)
       prec.left(16, seq(
-        field('object', $.expression),
+        field('object', $._expression),
         '\'s',
         field('name', $.identifier),
         '(',
@@ -745,13 +745,13 @@ module.exports = grammar({
     )),
 
     argument_list: $ => seq(
-      $.expression,
-      repeat(seq(',', $.expression)),
+      $._expression,
+      repeat(seq(',', $._expression)),
     ),
 
     reference_expression: $ => seq(
       choice('a ref to', 'a reference to', 'ref to', 'reference to'),
-      field('target', $.expression),
+      field('target', $._expression),
     ),
 
     // Literals
@@ -792,8 +792,8 @@ module.exports = grammar({
     list: $ => seq(
       '{',
       optional(seq(
-        $.expression,
-        repeat(seq(',', $.expression)),
+        $._expression,
+        repeat(seq(',', $._expression)),
         optional(','),
       )),
       '}',
@@ -816,7 +816,7 @@ module.exports = grammar({
         $.string
       )),
       ':',
-      field('value', $.expression),
+      field('value', $._expression),
     )),
   },
 });

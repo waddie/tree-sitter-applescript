@@ -252,5 +252,4 @@
 
 ; Tell statement targets
 (tell_statement
-  target: (expression
-    (identifier) @variable.builtin))
+  target: (identifier) @variable.builtin)
