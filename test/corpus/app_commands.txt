@@ -8,7 +8,9 @@ create window with default profile
 
 (source_file
   (application_command
-    command: (create_window)
+    command: (identifier)
+    (command_argument
+      (identifier))
     (with_clause
       option: (property_name
         (identifier)
@@ -60,8 +62,8 @@ activate window
 (source_file
   (application_command
     command: (identifier)
-    (direct_parameter
-      parameter: (identifier))))
+    (command_argument
+      (identifier))))
 
 ================================================================================
 system attribute command
@@ -77,8 +79,8 @@ set bundleId to (system attribute "alfred_workflow_bundleid")
     value: (parenthesized_expression
       (application_command
         command: (system_attribute)
-        (direct_parameter
-          parameter: (string))))))
+        (command_argument
+          (string))))))
 
 ================================================================================
 do shell script command
@@ -91,8 +93,8 @@ do shell script "pwd"
 (source_file
   (application_command
     command: (do_shell_script)
-    (direct_parameter
-      parameter: (string))))
+    (command_argument
+      (string))))
 
 ================================================================================
 do JavaScript command
@@ -112,11 +114,12 @@ end tell
       name: (string))
     (tell_statement
       target: (property_name
-        (front_document))
+        (identifier)
+        (identifier))
       (application_command
         command: (do_javascript)
-        (direct_parameter
-          parameter: (identifier))))))
+        (command_argument
+          (identifier))))))
 
 ================================================================================
 path to command
@@ -173,9 +176,11 @@ end tell
   (tell_statement
     target: (element_access
       element: (property_name
-        (current_session))
+        (identifier)
+        (identifier))
       object: (property_name
-        (current_window)))
+        (identifier)
+        (identifier)))
     (expression_statement
       (identifier))))
 
@@ -195,9 +200,11 @@ end tell
     target: (identifier)
     value: (element_access
       element: (property_name
-        (current_tab))
+        (identifier)
+        (identifier))
       object: (property_name
-        (first_window))))
+        (identifier)
+        (identifier))))
   (tell_statement
     target: (identifier)
     (expression_statement
@@ -221,10 +228,12 @@ end tell
       target: (identifier)
       value: (element_access
         element: (property_name
-          (first_button))
+          (identifier)
+          (identifier))
         object: (element_access
           element: (property_name
-            (scroll_area))
+            (identifier)
+            (identifier))
           index: (number
             (integer))
           object: (element_access
@@ -253,7 +262,8 @@ end tell
         element: (property_name
           (identifier))
         object: (property_name
-          (front_document))))))
+          (identifier)
+          (identifier))))))
 
 ================================================================================
 Multi-word property - every item
@@ -268,7 +278,8 @@ set oldFiles to every item of myFolder
     target: (identifier)
     value: (element_access
       element: (property_name
-        (every_item))
+        (identifier)
+        (identifier))
       object: (identifier))))
 
 ================================================================================
@@ -292,9 +303,11 @@ end tell
           (identifier))
         object: (element_access
           element: (property_name
-            (selected_tab))
+            (identifier)
+            (identifier))
           object: (property_name
-            (front_window)))))))
+            (identifier)
+            (identifier)))))))
 
 ================================================================================
 Multi-word command
@@ -311,9 +324,11 @@ end tell
     target: (application_expression
       name: (string))
     (application_command
-      command: (write_text)
-      (direct_parameter
-        parameter: (string))
+      command: (identifier)
+      (command_argument
+        (identifier))
+      (command_argument
+        (string))
       (with_clause
         option: (property_name
           (identifier))))))
@@ -333,7 +348,9 @@ end tell
     target: (application_expression
       name: (string))
     (application_command
-      command: (create_window))))
+      command: (identifier)
+      (command_argument
+        (identifier)))))
 
 ================================================================================
 Using clause with modifier list
@@ -351,8 +368,8 @@ end tell
       name: (string))
     (application_command
       command: (identifier)
-      (direct_parameter
-        parameter: (string))
+      (command_argument
+        (string))
       (using_clause
         modifiers: (list
           (property_name
@@ -373,10 +390,9 @@ keystroke "v" using command down
 (source_file
   (application_command
     command: (identifier)
-    (direct_parameter
-      parameter: (string))
+    (command_argument
+      (string))
     (using_clause
       modifiers: (property_name
         (identifier)
         (identifier)))))
-

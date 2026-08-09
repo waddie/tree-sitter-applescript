@@ -16,7 +16,8 @@ end tell
       name: (string))
     (tell_statement
       target: (property_name
-        (front_document))
+        (identifier)
+        (identifier))
       (set_statement
         target: (identifier)
         value: (property_name
@@ -41,11 +42,15 @@ end tell
       name: (string))
     (tell_statement
       target: (property_name
-        (front_document))
+        (identifier)
+        (identifier))
       (set_statement
         target: (identifier)
         value: (property_name
-          (used_script_library_files))))))
+          (identifier)
+          (identifier)
+          (identifier)
+          (identifier))))))
 
 ================================================================================
 Set property by index
@@ -163,4 +168,3 @@ end tell
           (identifier))
         object: (property_name
           (front_document))))))
-

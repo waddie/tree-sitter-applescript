@@ -139,3 +139,200 @@ end doAction
           parameter: (identifier)))
       end_name: (identifier))))
 
+================================================================================
+Handler with boolean parameter (with)
+================================================================================
+
+on foo with command
+    return command
+end foo
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (handler_definition
+    (positional_handler
+      name: (identifier)
+      (boolean_parameter
+        parameter: (identifier))
+      (return_statement
+        value: (identifier))
+      end_name: (identifier))))
+
+================================================================================
+Handler with boolean parameter (without)
+================================================================================
+
+on foo without command
+    return command
+end foo
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (handler_definition
+    (positional_handler
+      name: (identifier)
+      (boolean_parameter
+        parameter: (identifier))
+      (return_statement
+        value: (identifier))
+      end_name: (identifier))))
+
+================================================================================
+Handler with multiple boolean parameters
+================================================================================
+
+on foo with saving, closing
+    return saving
+end foo
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (handler_definition
+    (positional_handler
+      name: (identifier)
+      (boolean_parameter
+        parameter: (identifier)
+        parameter: (identifier))
+      (return_statement
+        value: (identifier))
+      end_name: (identifier))))
+
+================================================================================
+Labeled handler with boolean parameter
+================================================================================
+
+to foo with command
+    return command
+end foo
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (handler_definition
+    (labeled_handler
+      name: (identifier)
+      (boolean_parameter
+        parameter: (identifier))
+      (return_statement
+        value: (identifier))
+      end_name: (identifier))))
+
+================================================================================
+Labeled handler with given parameters
+================================================================================
+
+to calculateArea given width:w, height:h
+  return w * h
+end calculateArea
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (handler_definition
+    (labeled_handler
+      name: (identifier)
+      (given_parameter
+        (labeled_parameter
+          label: (identifier)
+          parameter: (identifier))
+        (labeled_parameter
+          label: (identifier)
+          parameter: (identifier)))
+      (return_statement
+        value: (binary_expression
+          left: (identifier)
+          right: (identifier)))
+      end_name: (identifier))))
+
+================================================================================
+Handler with boolean and given parameters
+================================================================================
+
+to foo with saving given width:w, height:h
+  return w
+end foo
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (handler_definition
+    (labeled_handler
+      name: (identifier)
+      (boolean_parameter
+        parameter: (identifier))
+      (given_parameter
+        (labeled_parameter
+          label: (identifier)
+          parameter: (identifier))
+        (labeled_parameter
+          label: (identifier)
+          parameter: (identifier)))
+      (return_statement
+        value: (identifier))
+      end_name: (identifier))))
+
+================================================================================
+Handler body opening with a timeout block
+================================================================================
+
+on foo
+    with timeout of 5 seconds
+        delay 1
+    end timeout
+end foo
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (handler_definition
+    (positional_handler
+      name: (identifier)
+      (timeout_statement
+        duration: (number
+          (integer))
+        (application_command
+          command: (identifier)
+          (command_argument
+            (number
+              (integer)))))
+      end_name: (identifier))))
+
+================================================================================
+Boolean parameter handler, defined and called with my
+================================================================================
+
+on foo with command
+	log "x" & command
+end foo
+
+my foo with command
+my foo without command
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (handler_definition
+    (positional_handler
+      name: (identifier)
+      (boolean_parameter
+        parameter: (identifier))
+      (application_command
+        command: (identifier)
+        (command_argument
+          (binary_expression
+            left: (string)
+            right: (identifier))))
+      end_name: (identifier)))
+  (application_command
+    command: (identifier)
+    (with_clause
+      option: (property_name
+        (identifier))))
+  (application_command
+    command: (identifier)
+    (without_clause
+      option: (property_name
+        (identifier)))))

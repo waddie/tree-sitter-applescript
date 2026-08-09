@@ -14,13 +14,11 @@ env:
   # input. Removing a name from this list is how a fix gets locked in. See the
   # audit notes in the commit that fixed the script library files expectation.
   KNOWN_FAILURES: >-
-    Multi-word property - System Events UI scripting|Save with multiple labeled
-    parameters|Choose file with prompt|Choose file name with default
-    name|Save as with line endings|Open location command|Nested handler
-    calls|Script object handler call|on run with argv parameter|Handler with
-    mixed colon and parameter syntax|Property access with possessive and
-    index|Multi-word property line endings|Make with properties record|Nested
-    tell with object reference|Nested tell with process reference
+    Save with multiple labeled parameters|Choose file with prompt|Choose file
+    name with default name|Save as with line endings|Open location
+    command|Script object handler call|on run with argv parameter|Handler with
+    mixed colon and parameter syntax|Multi-word property line endings|Make
+    with properties record|Nested tell with process reference
 
 jobs:
   grammar:

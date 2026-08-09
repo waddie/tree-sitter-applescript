@@ -14,8 +14,10 @@ end tell
       name: (string))
     (application_command
       command: (identifier)
-      (direct_parameter
-        parameter: (every_document))
+      (command_argument
+        (identifier))
+      (command_argument
+        (identifier))
       (with_clause
         option: (property_name
           (identifier))))))
@@ -36,8 +38,10 @@ end tell
       name: (string))
     (application_command
       command: (identifier)
-      (direct_parameter
-        parameter: (every_document))
+      (command_argument
+        (identifier))
+      (command_argument
+        (identifier))
       (without_clause
         option: (property_name
           (identifier))))))
@@ -92,9 +96,10 @@ end tell
       name: (string))
     (application_command
       command: (identifier)
-      (labeled_parameter
-        label: (identifier)
-        parameter: (list
+      (command_argument
+        (identifier))
+      (command_argument
+        (list
           (number
             (integer))
           (number
@@ -214,11 +219,31 @@ end tell
       name: (string))
     (application_command
       command: (identifier)
-      (direct_parameter
-        parameter: (string))
+      (command_argument
+        (string))
       (using_clause
         modifiers: (list
           (property_name
             (identifier)
             (identifier)))))))
 
+================================================================================
+Command with given clause
+================================================================================
+
+calculateArea given width:5, height:3
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (application_command
+    command: (identifier)
+    (given_clause
+      (labeled_parameter
+        label: (identifier)
+        parameter: (number
+          (integer)))
+      (labeled_parameter
+        label: (identifier)
+        parameter: (number
+          (integer))))))

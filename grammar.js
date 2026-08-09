@@ -2,8 +2,35 @@
 // Copyright (c) 2025 Tom Waddington
 // See LICENSE file for full license text
 
+// AppleScript is line-oriented: a statement ends at a newline. Newlines are
+// therefore kept out of `extras` — the ¬ and \ continuations that are in
+// there are what lets a single statement span lines. Without this a run of
+// words in property_name or an application command's argument list has no
+// right-hand boundary, and an unparseable statement swallows the rest of the
+// file because there is nowhere to resume.
+const NEWLINE = /\r?\n/;
+
+// A block body: the newline closing the block header, then any number of
+// newline-terminated statements. Blank lines collapse into the neighbouring
+// terminator, and the newline before `end` belongs to the last statement.
+// The body may be empty; `on error` with nothing in it is common, and an
+// empty `tell` or `repeat` is legal too.
+function block($) {
+  return blockOf($, $._statement);
+}
+
+// The same shape for a body of something other than plain statements.
+function blockOf($, item) {
+  return seq(repeat1(NEWLINE), repeat(seq(item, repeat1(NEWLINE))));
+}
+
 export default grammar({
   name: "applescript",
+
+  // Keyword extraction: a keyword only matches at a whole-word boundary, so
+  // `command` is never read as `comm` + `and`, and `with` stays a keyword
+  // rather than a bare word.
+  word: ($) => $.identifier,
 
   externals: ($) => [
     $.method_call_label, // Objective-C method call: stringWithString:
@@ -11,71 +38,60 @@ export default grammar({
     $.handler_label, // Objective-C handler label: doJava (when followed by :)
   ],
 
-  extras: ($) => [$.comment, /[\s\f\uFEFF\u2060\u200B]|\\\r?\n|¬\r?\n/],
+  // \s minus \r and \n, which are significant now. The two continuation
+  // forms stay: they are how one statement deliberately spans lines.
+  extras: ($) => [
+    $.comment,
+    /[ \t\v\f\u00A0\u1680\u2000-\u200A\u202F\u205F\u3000\uFEFF\u2060\u200B]|\\\r?\n|¬\r?\n/,
+  ],
 
   conflicts: ($) => [
-    // Repeat statements vs expression statements
-    [$.repeat_times, $.expression_statement],
-    [$.transaction_statement, $.expression_statement],
-
-    // Application command ambiguities
-    [$.application_command, $.expression_statement],
-    [$.application_command],
-
-    // List vs record (both start with '{')
+    // A list and a record both open with '{'.
     [$.list, $.record],
 
-    // Parameter and expression ambiguities
-    [
-      $.direct_parameter,
-      $.labeled_parameter,
-      $.application_command,
-      $.property_name,
-      $._expression,
-      $._identifier_or_keyword_token,
-    ],
-    [
-      $.direct_parameter,
-      $.labeled_parameter,
-      $.application_command,
-      $.property_name,
-      $._expression,
-    ],
-    [$.parameter_list, $.property_name, $._expression],
-
-    // Handler call ambiguities (only for contexts with parentheses)
+    // A parenthesised group is either one expression or a call's argument list.
     [$.argument_list, $.parenthesized_expression],
 
-    // With/using clause ambiguities (optional value)
-    [$.with_clause],
+    // The modifiers after `using` are optional, so the parser cannot tell a
+    // bare `using x` from `using` plus a following expression until later.
     [$.using_clause, $._expression],
 
-    // Element vs property access (both use 's syntax)
+    // `x's y` is a property or an element.
     [$.element_access, $.property_access],
 
-    // Property name vs expression
+    // A run of bare words is a multi-word property or a sequence of separate
+    // expressions. Only the application dictionary knows, so GLR carries both
+    // and property_name's dynamic precedence picks. The keyword variants cover
+    // runs containing words like `script` or `text`.
     [$.property_name, $._expression],
     [$.property_name],
     [$.property_name, $._identifier_or_keyword_token, $._expression],
     [$.property_name, $._identifier_or_keyword_token],
 
-    // Property names containing keywords
+    // `script` opens a script object, names a script reference, and can also
+    // be one word of a property or command name.
     [$._identifier_or_keyword_token, $.script_statement],
+    [$._identifier_or_keyword_token, $.script_reference],
 
-    // Record multi-word key ambiguities
+    // A record key may itself be a multi-word property name.
     [$.property_name, $.record_entry],
 
-    // Error handling
-    [$.on_error_clause, $.property_name, $._expression],
-
-    // If statement
-    [$.if_statement],
-    [$.if_statement, $.else_if_clause],
+    // Postfix `exists` and `path to` compete for the same operand.
+    [$.unary_expression, $.path_to_expression],
   ],
 
   rules: {
+    // Unlike a block body this has no `end` to lean on, so the last item is
+    // allowed to run to EOF without a closing newline.
     source_file: ($) =>
-      repeat(choice($.property_statement, $.handler_definition, $._statement)),
+      seq(
+        repeat(NEWLINE),
+        repeat(seq($._top_level_item, repeat1(NEWLINE))),
+        optional($._top_level_item),
+      ),
+
+    _top_level_item: ($) =>
+      choice($.property_statement, $.handler_definition, $._statement),
 
     _statement: ($) =>
       choice(
@@ -118,7 +134,7 @@ export default grammar({
           seq(
             "tell",
             field("target", $._expression),
-            repeat1($._statement),
+            block($),
             "end",
             optional("tell"),
           ),
@@ -135,7 +151,7 @@ export default grammar({
         choice(
           $._statement,
           seq(
-            repeat1($._statement),
+            block($),
             repeat($.else_if_clause),
             optional($.else_clause),
             "end",
@@ -145,15 +161,9 @@ export default grammar({
       ),
 
     else_if_clause: ($) =>
-      seq(
-        "else",
-        "if",
-        field("condition", $._expression),
-        "then",
-        repeat1($._statement),
-      ),
+      seq("else", "if", field("condition", $._expression), "then", block($)),
 
-    else_clause: ($) => seq("else", repeat1($._statement)),
+    else_clause: ($) => seq("else", block($)),
 
     // Repeat Statement
     repeat_statement: ($) =>
@@ -167,9 +177,7 @@ export default grammar({
       ),
 
     repeat_forever: ($) =>
-      prec.right(
-        seq("repeat", repeat1($._statement), "end", optional("repeat")),
-      ),
+      prec.right(seq("repeat", block($), "end", optional("repeat"))),
 
     repeat_times: ($) =>
       prec.right(
@@ -177,7 +185,7 @@ export default grammar({
           "repeat",
           field("count", $._expression),
           optional("times"),
-          repeat1($._statement),
+          block($),
           "end",
           optional("repeat"),
         ),
@@ -189,7 +197,7 @@ export default grammar({
           "repeat",
           "until",
           field("condition", $._expression),
-          repeat1($._statement),
+          block($),
           "end",
           optional("repeat"),
         ),
@@ -201,7 +209,7 @@ export default grammar({
           "repeat",
           "while",
           field("condition", $._expression),
-          repeat1($._statement),
+          block($),
           "end",
           optional("repeat"),
         ),
@@ -218,7 +226,7 @@ export default grammar({
           "to",
           field("end", $._expression),
           optional(seq("by", field("step", $._expression))),
-          repeat1($._statement),
+          block($),
           "end",
           optional("repeat"),
         ),
@@ -232,7 +240,7 @@ export default grammar({
           field("variable", $.identifier),
           "in",
           field("list", $._expression),
-          repeat1($._statement),
+          block($),
           "end",
           optional("repeat"),
         ),
@@ -241,25 +249,19 @@ export default grammar({
     // Try Statement
     try_statement: ($) =>
       prec.right(
-        seq(
-          "try",
-          repeat1($._statement),
-          repeat($.on_error_clause),
-          "end",
-          optional("try"),
-        ),
+        seq("try", block($), repeat($.on_error_clause), "end", optional("try")),
       ),
 
     on_error_clause: ($) =>
       seq(
         "on",
         "error",
-        optional(field("message_var", $.identifier)),
+        optional(field("message_var", choice($.identifier, $.string))),
         optional(seq("number", field("number_var", $.identifier))),
         optional(seq("from", field("from_var", $.identifier))),
         optional(seq("partial", "result", field("partial_var", $.identifier))),
         optional(seq("to", field("to_var", $.identifier))),
-        repeat1($._statement),
+        block($),
       ),
 
     // Set Statement
@@ -272,8 +274,10 @@ export default grammar({
       ),
 
     // Return Statement
+    // Outranks the bare `return` text constant, so a lone `return` on a line
+    // is the statement and not an expression.
     return_statement: ($) =>
-      prec.right(seq("return", optional(field("value", $._expression)))),
+      prec.right(1, seq("return", optional(field("value", $._expression)))),
 
     // Exit Statement
     exit_statement: ($) => prec.right(seq("exit", optional("repeat"))),
@@ -306,7 +310,7 @@ export default grammar({
         seq(
           "considering",
           $.considering_terms,
-          repeat1($._statement),
+          block($),
           "end",
           optional("considering"),
         ),
@@ -317,7 +321,7 @@ export default grammar({
         seq(
           "ignoring",
           $.considering_terms,
-          repeat1($._statement),
+          block($),
           "end",
           optional("ignoring"),
         ),
@@ -348,7 +352,7 @@ export default grammar({
         optional("of"),
         field("duration", $._expression),
         optional("seconds"),
-        repeat1($._statement),
+        block($),
         "end",
         optional("timeout"),
       ),
@@ -359,7 +363,7 @@ export default grammar({
         "with",
         "transaction",
         optional(seq(optional("of"), field("session", $._expression))),
-        repeat1($._statement),
+        block($),
         "end",
         optional("transaction"),
       ),
@@ -391,9 +395,7 @@ export default grammar({
         seq(
           "script",
           field("name", $.identifier),
-          repeat(
-            choice($.property_statement, $.handler_definition, $._statement),
-          ),
+          blockOf($, $._top_level_item),
           "end",
           optional("script"),
         ),
@@ -421,7 +423,7 @@ export default grammar({
           "(",
           optional($.parameter_list),
           ")",
-          repeat1($._statement),
+          block($),
           "end",
           optional(field("end_name", $.identifier)),
         ),
@@ -437,7 +439,9 @@ export default grammar({
             field("name", $.identifier),
             optional($.direct_parameter),
             repeat($.labeled_parameter),
-            repeat1($._statement),
+            repeat($.boolean_parameter),
+            optional($.given_parameter),
+            block($),
             "end",
             optional(field("end_name", $.identifier)),
           ),
@@ -447,9 +451,9 @@ export default grammar({
             field("name", alias($.handler_label, $.identifier)),
             alias($.objc_first_parameter, $.labeled_parameter),
             repeat(alias($.objc_parameter, $.labeled_parameter)),
-            repeat1($._statement),
+            block($),
             "end",
-            optional(field("end_name", $.identifier)),
+            optional(field("end_name", choice($.identifier, $.objc_selector))),
           ),
         ),
       ),
@@ -462,20 +466,16 @@ export default grammar({
           field("name", $.identifier),
           optional($.direct_parameter),
           repeat($.labeled_parameter),
-          repeat1($._statement),
+          repeat($.boolean_parameter),
+          optional($.given_parameter),
+          block($),
           "end",
           optional(field("end_name", $.identifier)),
         ),
       ),
 
     direct_parameter: ($) =>
-      prec(
-        1,
-        field(
-          "parameter",
-          choice($.identifier, $.string, $.number, $.every_document),
-        ),
-      ),
+      prec(1, field("parameter", choice($.identifier, $.string, $.number))),
 
     labeled_parameter: ($) =>
       prec(
@@ -499,7 +499,24 @@ export default grammar({
         ),
       ),
 
+    // Boolean flags in a handler definition: on foo with saving, closing
+    boolean_parameter: ($) =>
+      seq(
+        choice("with", "without"),
+        field("parameter", $.identifier),
+        repeat(seq(",", field("parameter", $.identifier))),
+      ),
+
+    // Labelled parameters in a handler definition: to foo given width:w, height:h
+    given_parameter: ($) =>
+      seq("given", $.labeled_parameter, repeat(seq(",", $.labeled_parameter))),
+
     // Objective-C style first parameter (label is implicit from handler name)
+    // The closing line of an Objective-C handler repeats the whole selector:
+    // `end addMod:valid:arg:subtitle:`.
+    objc_selector: ($) =>
+      repeat1(seq(alias($.handler_label, $.identifier), ":")),
+
     objc_first_parameter: ($) => seq(":", field("parameter", $.identifier)),
 
     // Objective-C style subsequent parameters
@@ -518,102 +535,106 @@ export default grammar({
       token(prec(10, seq("do", /\s+/, "shell", /\s+/, "script"))),
     do_javascript: ($) => token(prec(10, seq("do", /\s+/, /[Jj]ava[Ss]cript/))),
     // path_to: Disabled for now due to conflicts with "POSIX path of" expressions
-    write_text: ($) => token(prec(10, seq("write", /\s+/, "text"))),
-    create_window: ($) => token(prec(10, seq("create", /\s+/, "window"))),
-    create_tab: ($) => token(prec(10, seq("create", /\s+/, "tab"))),
 
-    // Known multi-word property names (common Terminal.app and other app properties)
-    current_session: ($) => token(prec(10, seq("current", /\s+/, "session"))),
-    current_window: ($) => token(prec(10, seq("current", /\s+/, "window"))),
-    current_tab: ($) => token(prec(10, seq("current", /\s+/, "tab"))),
-    first_window: ($) => token(prec(10, seq("first", /\s+/, "window"))),
-    first_process: ($) => token(prec(10, seq("first", /\s+/, "process"))),
-    first_button: ($) => token(prec(10, seq("first", /\s+/, "button"))),
-    first_document: ($) => token(prec(10, seq("first", /\s+/, "document"))),
-    first_item: ($) => token(prec(10, seq("first", /\s+/, "item"))),
-    front_document: ($) => token(prec(10, seq("front", /\s+/, "document"))),
-    front_window: ($) => token(prec(10, seq("front", /\s+/, "window"))),
-    selected_tab: ($) => token(prec(10, seq("selected", /\s+/, "tab"))),
-    selected_window: ($) => token(prec(10, seq("selected", /\s+/, "window"))),
-    used_script_library_files: ($) =>
-      token(
-        prec(
-          100,
-          seq("used", /\s+/, "script", /\s+/, "library", /\s+/, "files"),
-        ),
-      ),
-    every_item: ($) => token(prec(10, seq("every", /\s+/, "item"))),
-    every_window: ($) => token(prec(10, seq("every", /\s+/, "window"))),
-    every_document: ($) => token(prec(10, seq("every", /\s+/, "document"))),
-    // UI Scripting patterns
-    scroll_area: ($) => token(prec(10, seq("scroll", /\s+/, "area"))),
-    radio_group: ($) => token(prec(10, seq("radio", /\s+/, "group"))),
-    radio_button: ($) => token(prec(10, seq("radio", /\s+/, "button"))),
+    // Application-specific multi-word properties (front window, scroll area,
+    // radio group, ...) used to be a whitelist of atomic tokens here. That is
+    // a fragment of a scripting dictionary embedded in the lexer: it never
+    // generalises to the next application's vocabulary, and the generic
+    // multi-word branch of property_name already covers all of them.
 
     // Application Command
     //
-    // The branch precedences are load-bearing, not decoration. They are what
-    // lets the parser decide whether a trailing identifier belongs to the
-    // command name, to an argument, or to neither. Flattening them into a
-    // single prec.right forces a new conflict declaration at every site that
-    // consumes a command, so leave them alone.
+    // Arguments are a flat run of expressions. Which words are parameter
+    // labels and which are values is fixed by the target application's
+    // scripting dictionary, not by syntax: in `create field "A" left inset 0`
+    // nothing says whether `left inset` is one label taking 0 or `left` takes
+    // `inset 0`. The tree records the terms and does not guess. Only `given`,
+    // which marks its labels explicitly, keeps a labelled structure.
+    //
+    // The branch precedences decide what counts as a command at all: a known
+    // command word, a multi-word name, or a single name with an argument.
     application_command: ($) =>
-      choice(
-        // Known multi-word commands (highest precedence). path_to_command is
-        // deliberately absent: it is only used by path_to_expression.
-        prec.right(
-          5,
-          seq(
-            field(
-              "command",
+      seq(
+        // `my close with saving` runs the command in the script's own context.
+        // Kept here rather than on reference_prefix_expression so a command
+        // never becomes an expression, which would let one appear inside a
+        // list or a record.
+        optional(field("prefix", choice("my", "its"))),
+        choice(
+          // Known multi-word commands (highest precedence). path_to_command is
+          // deliberately absent: it is only used by path_to_expression.
+          prec.right(
+            5,
+            seq(
+              field(
+                "command",
+                choice($.system_attribute, $.do_shell_script, $.do_javascript),
+              ),
+              repeat($.command_argument),
+              optional($._command_clause),
+            ),
+          ),
+          // A bare identifier needs at least one argument, or it is just an
+          // identifier expression.
+          prec.right(
+            2,
+            seq(
+              field(
+                "command",
+                choice(
+                  $.identifier,
+                  alias(
+                    seq(
+                      $._identifier_or_keyword_token,
+                      repeat1($._identifier_or_keyword_token),
+                    ),
+                    $.property_name,
+                  ),
+                ),
+              ),
+              // A given clause counts as the required argument, so
+              // "calculateArea given width:5" is a command and not a bare
+              // identifier expression.
               choice(
-                $.system_attribute,
-                $.do_shell_script,
-                $.do_javascript,
-                $.write_text,
-                $.create_window,
-                $.create_tab,
+                seq(repeat($.command_argument), $._command_clause),
+                repeat1($.command_argument),
               ),
             ),
-            repeat(
-              choice($.direct_parameter, $.labeled_parameter, $._expression),
-            ),
-            optional(choice($.with_clause, $.without_clause, $.using_clause)),
           ),
-        ),
-        // A bare identifier needs at least one argument, or it is just an
-        // identifier expression.
-        prec.right(
-          2,
-          seq(
-            field(
-              "command",
-              choice(
-                $.identifier,
+          // Multi-word command without arguments (lower precedence).
+          prec.right(
+            1,
+            seq(
+              field(
+                "command",
                 alias(
-                  seq($.identifier, repeat1($.identifier)),
+                  seq(
+                    $._identifier_or_keyword_token,
+                    repeat1($._identifier_or_keyword_token),
+                  ),
                   $.property_name,
                 ),
               ),
+              optional($._command_clause),
             ),
-            repeat1(
-              choice($.direct_parameter, $.labeled_parameter, $._expression),
-            ),
-            optional(choice($.with_clause, $.without_clause, $.using_clause)),
-          ),
-        ),
-        // Multi-word command without arguments (lower precedence).
-        prec.right(
-          1,
-          seq(
-            field(
-              "command",
-              alias(seq($.identifier, repeat1($.identifier)), $.property_name),
-            ),
-            optional(choice($.with_clause, $.without_clause, $.using_clause)),
           ),
         ),
       ),
+
+    // One term in a command phrase. Deliberately unlabelled: whether a
+    // term is a parameter label or a value is dictionary knowledge. The
+    // precedence is what direct_parameter used to supply, and is what
+    // stops `open theFile` collapsing into a two-word command name.
+    command_argument: ($) =>
+      prec.dynamic(
+        3,
+        prec(1, choice($._expression, $._identifier_or_keyword_token)),
+      ),
+
+    // Any of these makes a bare name a command on its own, so
+    // `close with saving` does not need a separate argument first.
+    _command_clause: ($) =>
+      choice($.given_clause, $.with_clause, $.without_clause, $.using_clause),
 
     with_clause: ($) =>
       seq(
@@ -623,6 +644,10 @@ export default grammar({
       ),
 
     without_clause: ($) => seq("without", field("option", $.property_name)),
+
+    // Call-side counterpart of given_parameter: foo given width:5, height:3
+    given_clause: ($) =>
+      seq("given", $.labeled_parameter, repeat(seq(",", $.labeled_parameter))),
 
     using_clause: ($) =>
       seq(
@@ -639,26 +664,6 @@ export default grammar({
     // Property name (can be multi-word)
     property_name: ($) =>
       choice(
-        // Known multi-word property tokens (highest precedence)
-        $.current_session,
-        $.current_window,
-        $.current_tab,
-        $.first_window,
-        $.first_process,
-        $.first_button,
-        $.first_document,
-        $.first_item,
-        $.front_document,
-        $.front_window,
-        $.selected_tab,
-        $.selected_window,
-        $.every_item,
-        $.every_window,
-        $.every_document,
-        $.used_script_library_files,
-        $.scroll_area,
-        $.radio_group,
-        $.radio_button,
         // Generic multi-word properties (any sequence of 2+ identifiers/keywords)
         // Use dynamic precedence to prefer this over keyword matches in expression contexts
         prec.dynamic(
@@ -699,7 +704,19 @@ export default grammar({
           field("method", $.method_call_label),
           ":",
           field("argument", $._expression),
-          // TODO: Support multiple labeled parameters
+          // Multiple labelled arguments (`a:1 b:2`) were measured at about 750
+          // extra states for one more clean real-world file. Not worth it.
+        ),
+      ),
+
+    // `my handler()` / `its property`: evaluate in the script's own context
+    // rather than the enclosing tell target's.
+    reference_prefix_expression: ($) =>
+      prec.right(
+        16,
+        seq(
+          field("prefix", choice("my", "its")),
+          field("target", $._expression),
         ),
       ),
 
@@ -725,6 +742,7 @@ export default grammar({
         $.parenthesized_expression,
         $.application_expression,
         $.path_to_expression, // "path to" command in expression context
+        $.reference_prefix_expression,
         $.method_call, // Must be before property_access (higher precedence)
         $.handler_call, // Must be before property_access (uses same 's syntax)
         $.property_access,
@@ -737,6 +755,7 @@ export default grammar({
         $.number,
         $.boolean,
         $.missing_value,
+        $.text_constant,
         $.current_application,
         $.script_reference,
         $.reference_expression,
@@ -782,6 +801,14 @@ export default grammar({
             "is",
           ),
         ],
+        // `whose` / `where` narrows an element specifier by a test. Modelled
+        // as the loosest binary operator so the whole test binds as its right
+        // operand: `every window whose name contains "Log"`. A dedicated
+        // postfix clause on element_access was measured at 628 extra states
+        // for the same result.
+        [prec.left, 3, choice("whose", "where")],
+        // Range specifier: text 2 thru -2 of result.
+        [prec.left, 9, choice("thru", "through")],
         [
           prec.left,
           5,
@@ -830,6 +857,9 @@ export default grammar({
         prec(13, seq("-", field("operand", $._expression))),
         prec(13, seq("+", field("operand", $._expression))),
         prec(8, seq("not", field("operand", $._expression))),
+        // `exists menu item "X"` and `menu item "X" exists` are both written.
+        prec(8, seq("exists", field("operand", $._expression))),
+        prec.left(14, seq(field("operand", $._expression), "exists")),
       ),
 
     parenthesized_expression: ($) =>
@@ -880,6 +910,8 @@ export default grammar({
               ),
               seq("of", field("object", $._expression)),
               field("index", $.number), // Allow implicit object (e.g., "window 1")
+              // Named form: process "Finder", menu item "Apply Rules".
+              prec.dynamic(-1, field("name", $.string)),
             ),
           ),
         ),
@@ -923,7 +955,12 @@ export default grammar({
       ),
 
     // Literals
-    identifier: ($) => choice(/[A-Za-z_][A-Za-z0-9_]*/, seq("|", /[^|]+/, "|")),
+    // Wrapped in token() so identifier is a single terminal, which is what
+    // lets `word` be declared. Without that, keywords like `with` also match
+    // the bare-word pattern and get absorbed as ordinary arguments instead of
+    // opening their clause.
+    identifier: ($) =>
+      token(choice(/[A-Za-z_][A-Za-z0-9_]*/, seq("|", /[^|]+/, "|"))),
 
     string: ($) => seq('"', repeat(choice(/[^"\\]+/, /\\./)), '"'),
 
@@ -934,6 +971,13 @@ export default grammar({
     real: ($) => choice(/[0-9]+\.[0-9]+/, /[0-9]+(\.[0-9]+)?[eE][+-]?[0-9]+/),
 
     boolean: ($) => choice("true", "false", "yes", "no"),
+
+    // Only `return` needs a rule here. AppleScript's other character constants
+    // (space, tab, linefeed, quote) are not keywords in this grammar, so they
+    // still reach expressions as plain identifiers; naming them here only adds
+    // ambiguity. `return` cannot, because it is the return statement's keyword
+    // and `word` now holds it to that.
+    text_constant: ($) => "return",
 
     missing_value: ($) => seq("missing", "value"),
 

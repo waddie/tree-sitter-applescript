@@ -35,6 +35,10 @@
   "version"
   "script"
   "property"
+  "given"
+  "my"
+  "its"
+  "exists"
   "and"
   "or"
   "not"
@@ -59,6 +63,9 @@
 
 ; Special constants
 (missing_value)
+@constant.builtin
+
+(text_constant)
 @constant.builtin
 
 ; Current application (special constant)
@@ -136,6 +143,11 @@
   (identifier)
   @variable.parameter)
 
+(boolean_parameter
+  parameter:
+  (identifier)
+  @variable.parameter)
+
 ; Property names in property statements
 (property_statement
   name:
@@ -176,37 +188,15 @@
   (method_call_label)
   @function.method)
 
-; Built-in multi-word commands
+; Scripting-additions commands. Application-specific ones are not listed:
+; their vocabulary comes from the target app's dictionary, so they arrive as
+; ordinary multi-word command names.
 [
   (system_attribute)
   (do_shell_script)
   (do_javascript)
-  (write_text)
-  (create_window)
-  (create_tab)
   (path_to_command)]
 @function.builtin
-
-; Multi-word property names (Terminal.app, System Events, etc.)
-[
-  (current_session)
-  (current_window)
-  (current_tab)
-  (first_window)
-  (first_process)
-  (first_button)
-  (first_document)
-  (first_item)
-  (front_document)
-  (front_window)
-  (selected_tab)
-  (selected_window)
-  (every_item)
-  (every_window)
-  (scroll_area)
-  (radio_group)
-  (radio_button)]
-@variable.builtin
 
 ; Operators
 [
@@ -264,7 +254,11 @@
   "begins with"
   "begin with"
   "ends with"
-  "end with"]
+  "end with"
+  "whose"
+  "where"
+  "thru"
+  "through"]
 @operator
 
 ; Delimiters
