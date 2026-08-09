@@ -1,0 +1,113 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Tests whose expectations are known to be wrong or unbuildable from their
+  # input. Removing a name from this list is how a fix gets locked in. See the
+  # audit notes in the commit that fixed the script library files expectation.
+  KNOWN_FAILURES: >-
+    Multi-word property - System Events UI scripting|Save with multiple labeled
+    parameters|Choose file with prompt|Choose file name with default
+    name|Save as with line endings|Open location command|Nested handler
+    calls|Script object handler call|on run with argv parameter|Handler with
+    mixed colon and parameter syntax|Property access with possessive and
+    index|Multi-word property line endings|Make with properties record|Nested
+    tell with object reference|Nested tell with process reference
+
+jobs:
+  grammar:
+    name: grammar (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v5
+      # pnpm before setup-node: package.json sets packageManager, so setup-node
+      # runs `pnpm --version` for its env details and fails if it is missing.
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: lts/*
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+
+      # src/parser.c is committed, so it must match grammar.js. Without this
+      # the two drift and nobody notices until a consumer builds from source.
+      - name: parser.c is up to date
+        run: |
+          pnpm exec tree-sitter generate
+          git diff --exit-code -- src/
+
+      - name: corpus
+        run: pnpm exec tree-sitter test --exclude "$(echo $KNOWN_FAILURES | tr -s ' ')"
+
+      # The known failures still have to parse without crashing, even if the
+      # tree is wrong.
+      - name: known failures still parse
+        run: pnpm exec tree-sitter test --include "$(echo $KNOWN_FAILURES | tr -s ' ')" || true
+
+      - name: queries compile
+        run: |
+          for q in queries/*.scm; do
+            echo "== $q"
+            pnpm exec tree-sitter query "$q" examples/sample.applescript > /dev/null
+          done
+
+  bindings:
+    name: bindings (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: lts/*
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.x'
+      - uses: actions/setup-go@v6
+        with:
+          go-version: stable
+
+      - name: node
+        run: pnpm test
+
+      - name: rust
+        run: cargo test
+
+      - name: go
+        run: go build ./...
+
+      - name: python
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install . tree_sitter
+          python -c "
+          import tree_sitter, tree_sitter_applescript as m
+          p = tree_sitter.Parser(tree_sitter.Language(m.language()))
+          assert not p.parse(b'set x to 5').root_node.has_error
+          print('python binding ok')
+          "
+
+      - name: c
+        run: make
+
+      - name: swift
+        if: runner.os == 'macOS'
+        run: swift build

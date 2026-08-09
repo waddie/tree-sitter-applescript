@@ -8,6 +8,7 @@
     "url": "git+https://github.com/waddie/tree-sitter-applescript.git"
   },
   "license": "MIT",
+  "packageManager": "pnpm@10.6.1",
   "author": {
     "name": "Tom Waddington",
     "email": "tom@waddington.dev"
