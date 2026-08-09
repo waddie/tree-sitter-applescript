@@ -47,10 +47,6 @@
       "required": false,
       "types": [
         {
-          "type": "command_parameter",
-          "named": true
-        },
-        {
           "type": "direct_parameter",
           "named": true
         },
@@ -360,36 +356,6 @@
     "type": "boolean",
     "named": true,
     "fields": {}
-  },
-  {
-    "type": "command_parameter",
-    "named": true,
-    "fields": {
-      "label": {
-        "multiple": false,
-        "required": true,
-        "types": [
-          {
-            "type": "identifier",
-            "named": true
-          }
-        ]
-      },
-      "value": {
-        "multiple": false,
-        "required": true,
-        "types": [
-          {
-            "type": "expression",
-            "named": true
-          },
-          {
-            "type": "identifier",
-            "named": true
-          }
-        ]
-      }
-    }
   },
   {
     "type": "comment",

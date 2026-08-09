@@ -29,15 +29,11 @@ module.exports = grammar({
     [$.list, $.record],
 
     // Parameter and expression ambiguities
-    [$.direct_parameter, $.labeled_parameter, $.application_command, $.command_parameter, $.property_name, $.expression, $._identifier_or_keyword_token],
-    [$.direct_parameter, $.labeled_parameter, $.application_command, $.command_parameter, $.property_name, $.expression],
-    [$.direct_parameter, $.labeled_parameter, $.command_parameter, $.property_name, $.expression],
+    [$.direct_parameter, $.labeled_parameter, $.application_command, $.property_name, $.expression, $._identifier_or_keyword_token],
+    [$.direct_parameter, $.labeled_parameter, $.application_command, $.property_name, $.expression],
     [$.parameter_list, $.property_name, $.expression],
 
     // Handler call ambiguities (only for contexts with parentheses)
-    [$.direct_parameter, $.labeled_parameter, $.command_parameter, $.property_name, $.expression, $.handler_call],
-    [$.direct_parameter, $.labeled_parameter, $.application_command, $.command_parameter, $.property_name, $.expression, $.handler_call],
-    [$.handler_call, $.application_command, $.direct_parameter, $.labeled_parameter, $.command_parameter, $.property_name, $.expression],
     [$.argument_list, $.parenthesized_expression],
 
     // With/using clause ambiguities (optional value)
@@ -55,9 +51,6 @@ module.exports = grammar({
 
     // Property names containing keywords
     [$._identifier_or_keyword_token, $.script_statement],
-
-    // Additional parameter ambiguities (for system_attribute and other commands)
-    [$.direct_parameter, $.labeled_parameter, $.command_parameter, $.property_name, $._identifier_or_keyword_token, $.expression],
 
     // Record multi-word key ambiguities
     [$.property_name, $.record_entry],
@@ -515,7 +508,6 @@ module.exports = grammar({
         optional(repeat1(choice(
           $.direct_parameter,
           $.labeled_parameter,
-          $.command_parameter,
           $.expression,
         ))),
         optional(choice(
@@ -533,7 +525,6 @@ module.exports = grammar({
         repeat1(choice(
           $.direct_parameter,
           $.labeled_parameter,
-          $.command_parameter,
           $.expression,
         )),
         optional(choice(
@@ -551,11 +542,6 @@ module.exports = grammar({
           $.using_clause,
         )),
       )),
-    ),
-
-    command_parameter: $ => seq(
-      field('label', $.identifier),
-      field('value', choice($.identifier, $.expression)),
     ),
 
     with_clause: $ => seq(

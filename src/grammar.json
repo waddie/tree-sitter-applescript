@@ -2867,10 +2867,6 @@
                         },
                         {
                           "type": "SYMBOL",
-                          "name": "command_parameter"
-                        },
-                        {
-                          "type": "SYMBOL",
                           "name": "expression"
                         }
                       ]
@@ -2964,10 +2960,6 @@
                     },
                     {
                       "type": "SYMBOL",
-                      "name": "command_parameter"
-                    },
-                    {
-                      "type": "SYMBOL",
                       "name": "expression"
                     }
                   ]
@@ -3056,36 +3048,6 @@
                     "type": "BLANK"
                   }
                 ]
-              }
-            ]
-          }
-        }
-      ]
-    },
-    "command_parameter": {
-      "type": "SEQ",
-      "members": [
-        {
-          "type": "FIELD",
-          "name": "label",
-          "content": {
-            "type": "SYMBOL",
-            "name": "identifier"
-          }
-        },
-        {
-          "type": "FIELD",
-          "name": "value",
-          "content": {
-            "type": "CHOICE",
-            "members": [
-              {
-                "type": "SYMBOL",
-                "name": "identifier"
-              },
-              {
-                "type": "SYMBOL",
-                "name": "expression"
               }
             ]
           }
@@ -4745,7 +4707,6 @@
       "direct_parameter",
       "labeled_parameter",
       "application_command",
-      "command_parameter",
       "property_name",
       "expression",
       "_identifier_or_keyword_token"
@@ -4754,45 +4715,11 @@
       "direct_parameter",
       "labeled_parameter",
       "application_command",
-      "command_parameter",
-      "property_name",
-      "expression"
-    ],
-    [
-      "direct_parameter",
-      "labeled_parameter",
-      "command_parameter",
       "property_name",
       "expression"
     ],
     [
       "parameter_list",
-      "property_name",
-      "expression"
-    ],
-    [
-      "direct_parameter",
-      "labeled_parameter",
-      "command_parameter",
-      "property_name",
-      "expression",
-      "handler_call"
-    ],
-    [
-      "direct_parameter",
-      "labeled_parameter",
-      "application_command",
-      "command_parameter",
-      "property_name",
-      "expression",
-      "handler_call"
-    ],
-    [
-      "handler_call",
-      "application_command",
-      "direct_parameter",
-      "labeled_parameter",
-      "command_parameter",
       "property_name",
       "expression"
     ],
@@ -4830,14 +4757,6 @@
     [
       "_identifier_or_keyword_token",
       "script_statement"
-    ],
-    [
-      "direct_parameter",
-      "labeled_parameter",
-      "command_parameter",
-      "property_name",
-      "_identifier_or_keyword_token",
-      "expression"
     ],
     [
       "property_name",
