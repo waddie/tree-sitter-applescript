@@ -2,7 +2,7 @@
 // Copyright (c) 2025 Tom Waddington
 // See LICENSE file for full license text
 
-module.exports = grammar({
+export default grammar({
   name: 'applescript',
 
   externals: $ => [

@@ -1,8 +1,34 @@
+.DS_Store
+*.log
+
+# C / shared libraries
+*.a
 *.dll
 *.dylib
-*.log
+*.o
 *.so
-.DS_Store
+*.pc
 bin
 build
+
+# Rust
+target/
+Cargo.lock
+
+# Node
 node_modules
+prebuilds/
+
+# Python
+__pycache__/
+*.egg-info/
+dist/
+*.whl
+
+# Swift
+.build/
+.swiftpm/
+
+# tree-sitter
+*.wasm
+log.html

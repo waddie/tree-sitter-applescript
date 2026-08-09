@@ -2,7 +2,8 @@
 // Copyright (c) 2025 Tom Waddington
 // See LICENSE file for full license text
 
-#include <tree_sitter/parser.h>
+// Quoted, not angled: cgo compiles this without src/ on the include path.
+#include "tree_sitter/parser.h"
 #include <wctype.h>
 
 // External token types - must match order in grammar.js externals array
