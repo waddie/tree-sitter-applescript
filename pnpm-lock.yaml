@@ -13,16 +13,16 @@ importers:
         version: 2.23.0
     devDependencies:
       tree-sitter-cli:
-        specifier: ^0.25.10
-        version: 0.25.10
+        specifier: ^0.26.12
+        version: 0.26.12
 
 packages:
 
   nan@2.23.0:
     resolution: {integrity: sha512-1UxuyYGdoQHcGg87Lkqm3FzefucTa0NAiOcuRsDmysep3c1LVCRK2krrUDafMWtjSG04htvAmvg96+SDknOmgQ==}
 
-  tree-sitter-cli@0.25.10:
-    resolution: {integrity: sha512-KoebQguKMCIghisEOdA372TIbrUl0kdnfZ9YQIBRAeOvNSKe85XbU4LuFW7hduRUwJj0rAG7pX5wo9sZhbBF1g==}
+  tree-sitter-cli@0.26.12:
+    resolution: {integrity: sha512-rIdMAm6nv75MVFoZ7UTaLVB1OG5h3ZSlCZEp5pne4gOUTalJIkL0A1NlYBg0oEl/d7gvIyc2Y5Jz8m5Xj+NOEw==}
     engines: {node: '>=12.0.0'}
     hasBin: true
 
@@ -30,4 +30,4 @@ snapshots:
 
   nan@2.23.0: {}
 
-  tree-sitter-cli@0.25.10: {}
+  tree-sitter-cli@0.26.12: {}
