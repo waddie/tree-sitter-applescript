@@ -493,54 +493,41 @@ module.exports = grammar({
     radio_button: $ => token(prec(10, seq('radio', /\s+/, 'button'))),
 
     // Application Command
+    //
+    // The branch precedences are load-bearing, not decoration. They are what
+    // lets the parser decide whether a trailing identifier belongs to the
+    // command name, to an argument, or to neither. Flattening them into a
+    // single prec.right forces a new conflict declaration at every site that
+    // consumes a command, so leave them alone.
     application_command: $ => choice(
-      // Known multi-word commands (highest precedence)
+      // Known multi-word commands (highest precedence). path_to_command is
+      // deliberately absent: it is only used by path_to_expression.
       prec.right(5, seq(
         field('command', choice(
           $.system_attribute,
           $.do_shell_script,
           $.do_javascript,
-          // Note: path_to_command is only used in path_to_expression, not as a command
           $.write_text,
           $.create_window,
           $.create_tab,
         )),
-        optional(repeat1(choice(
-          $.direct_parameter,
-          $.labeled_parameter,
-          $.expression,
-        ))),
-        optional(choice(
-          $.with_clause,
-          $.without_clause,
-          $.using_clause,
-        )),
+        repeat(choice($.direct_parameter, $.labeled_parameter, $.expression)),
+        optional(choice($.with_clause, $.without_clause, $.using_clause)),
       )),
-      // Generic command with parameters (medium precedence)
+      // A bare identifier needs at least one argument, or it is just an
+      // identifier expression.
       prec.right(2, seq(
         field('command', choice(
           $.identifier,
           alias(seq($.identifier, repeat1($.identifier)), $.property_name),
         )),
-        repeat1(choice(
-          $.direct_parameter,
-          $.labeled_parameter,
-          $.expression,
-        )),
-        optional(choice(
-          $.with_clause,
-          $.without_clause,
-          $.using_clause,
-        )),
+        repeat1(choice($.direct_parameter, $.labeled_parameter, $.expression)),
+        optional(choice($.with_clause, $.without_clause, $.using_clause)),
       )),
-      // Multi-word command without parameters (lower precedence)
+      // Multi-word command without arguments (lower precedence).
       prec.right(1, seq(
         field('command', alias(seq($.identifier, repeat1($.identifier)), $.property_name)),
-        optional(choice(
-          $.with_clause,
-          $.without_clause,
-          $.using_clause,
-        )),
+        optional(choice($.with_clause, $.without_clause, $.using_clause)),
       )),
     ),
 

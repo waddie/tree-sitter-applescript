@@ -2850,32 +2850,24 @@
                 }
               },
               {
-                "type": "CHOICE",
-                "members": [
-                  {
-                    "type": "REPEAT1",
-                    "content": {
-                      "type": "CHOICE",
-                      "members": [
-                        {
-                          "type": "SYMBOL",
-                          "name": "direct_parameter"
-                        },
-                        {
-                          "type": "SYMBOL",
-                          "name": "labeled_parameter"
-                        },
-                        {
-                          "type": "SYMBOL",
-                          "name": "expression"
-                        }
-                      ]
+                "type": "REPEAT",
+                "content": {
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "SYMBOL",
+                      "name": "direct_parameter"
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "labeled_parameter"
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "expression"
                     }
-                  },
-                  {
-                    "type": "BLANK"
-                  }
-                ]
+                  ]
+                }
               },
               {
                 "type": "CHOICE",
