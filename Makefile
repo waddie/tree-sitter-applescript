@@ -1,6 +1,6 @@
 LANGUAGE_NAME := tree-sitter-applescript
 HOMEPAGE_URL := https://github.com/waddie/tree-sitter-applescript
-VERSION := 2.0.2
+VERSION := 2.0.3
 DESCRIPTION := AppleScript grammar for tree-sitter
 
 # repository
